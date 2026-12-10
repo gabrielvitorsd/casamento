@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<!-- A linha acima avisa ao navegador que esta é uma página HTML moderna (HTML5).
+     Ela precisa ser sempre a primeira linha do arquivo. -->
+
+<!-- Isto é um COMENTÁRIO: o navegador ignora tudo o que está entre
+     "<!" + "--" e "--" + ">". Serve só para deixarmos anotações no código. -->
+
+<!-- <html> envolve a página inteira.
+     lang="pt-BR" diz que o texto está em português do Brasil. Isso ajuda o
+     Google e os leitores de tela (usados por pessoas com deficiência visual)
+     a pronunciar e entender o conteúdo corretamente. -->
+<html lang="pt-BR">
+
+  <!-- ===== CABEÇA: informações SOBRE a página (não aparecem na tela) ===== -->
+  <head>
+    <!-- charset="UTF-8" define a "tabela de letras" usada no arquivo.
+         Sem isso, acentos como em "Anápolis" e "Cássia" podem virar símbolos estranhos. -->
+    <meta charset="UTF-8">
+
+    <!-- Esta linha faz o site se ajustar à largura da tela do celular.
+         Sem ela, o celular mostraria a página "encolhida", como num computador. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Descrição curta do site. Aparece no Google e quando alguém
+         compartilha o link no WhatsApp. -->
+    <meta name="description" content="Casamento de Ana Laura e Gabriel: 18 de setembro de 2027, em Anápolis, Goiás.">
+
+    <!-- O texto que aparece na aba do navegador e nos resultados do Google. -->
+    <title>Ana Laura &amp; Gabriel | Casamento</title>
+    <!-- Repare no "&amp;": é o jeito "oficial" de escrever o símbolo & no HTML,
+         porque o & sozinho tem um significado especial para o navegador. -->
+
+    <!-- ===== ÍCONES DO SITE (favicon) =====
+         O desenho dos dois ícones: DUAS ALIANÇAS douradas entrelaçadas, com
+         contorno escuro, um coração rosa e brilhos (desenhadas por nós em SVG,
+         no estilo de ilustração plana, e salvas como PNG).
+         - rel="icon": o ícone da ABA do navegador, dos favoritos e do histórico,
+           em 32 × 32, com fundo transparente (o contorno escuro deixa o desenho
+           visível tanto na aba clara quanto na escura). type diz o formato do
+           arquivo e sizes, o tamanho em pixels.
+         - rel="apple-touch-icon": o ícone que aparece quando alguém salva o
+           site na TELA INICIAL do celular, em 180 × 180, o tamanho
+           que o iPhone usa (o Android também aproveita este arquivo).
+           Ele é um quadrado cheio, com fundo branco-pérola e sem cantos
+           arredondados, porque o próprio celular arredonda os cantos (e pintaria
+           de preto as partes transparentes). -->
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- ===== FONTE DO GOOGLE FONTS (EB Garamond, para os títulos) =====
+         Por que EB Garamond: testamos a Cormorant Garamond, mas ela posicionava
+         mal os acentos do português (o "^" de "Cerimônia" ficava fora do lugar).
+         A EB Garamond é do mesmo estilo clássico e acentua corretamente.
+
+         As duas linhas "preconnect" (pré-conectar) mandam o navegador já ir
+         abrindo a conexão com os servidores do Google enquanto lê o resto da
+         página. Isso faz a fonte chegar mais rápido.
+         "crossorigin" é exigido pelo Google no servidor que entrega os arquivos
+         da fonte (fonts.gstatic.com). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- O endereço diz QUAL fonte e QUAIS pesos queremos:
+         - family=EB+Garamond: o nome da fonte ("+" no lugar do espaço);
+         - wght@500;600: só os pesos médio e seminegrito (menos arquivos = mais rápido);
+         - display=swap: enquanto a fonte não chega, mostra o texto na fonte
+           reserva (Georgia) e troca quando ela chegar. Assim o convidado nunca
+           fica olhando para uma tela sem texto. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&amp;display=swap">
+
+    <!-- <link> liga este HTML ao arquivo de estilos (CSS).
+         - rel="stylesheet": diz que o arquivo ligado é uma folha de estilos.
+         - href="style.css": o caminho do arquivo. Como ele está na MESMA pasta
+           que o index.html, basta escrever o nome.
+         <link> não tem tag de fechamento, porque não envolve nenhum conteúdo. -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- <script> liga o arquivo de JavaScript (o "comportamento" da página).
+         O atributo "defer" (adiar) manda o navegador baixar o arquivo, mas só
+         EXECUTAR depois que todo o HTML estiver pronto. Isso é importante porque
+         o script procura elementos da página (como a contagem regressiva):
+         se rodasse antes, eles ainda não existiriam. -->
+    <script src="script.js" defer></script>
+  </head>
+
+  <!-- ===== CORPO: tudo que o convidado VÊ na tela ===== -->
+  <body>
+
+    <!-- ===================================================================
+         TOPO com o MENU FIXO
+         <header> = cabeçalho da página. <nav> = área de navegação (menu).
+         aria-label dá um nome ao menu para quem usa leitor de tela.
+         =================================================================== -->
+    <header class="topo">
+      <nav class="menu" aria-label="Menu principal">
+
+        <!-- As iniciais do casal. Clicar nelas leva de volta à capa (#inicio). -->
+        <a class="menu-marca" href="#inicio">A &amp; G</a>
+
+        <!-- Botão que abre e fecha o menu no CELULAR (no computador ele some, via CSS).
+             - type="button": diz que é um botão comum, que não envia formulário.
+             - aria-expanded: avisa ao leitor de tela se o menu está aberto ("true")
+               ou fechado ("false"). O script.js troca esse valor a cada clique.
+             - aria-controls: diz qual elemento este botão controla (o id da lista). -->
+        <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-lista">
+          Menu
+        </button>
+
+        <!-- <ul> = lista sem numeração; <li> = cada item da lista.
+             Um menu é uma lista de links, por isso usamos essas tags.
+             Cada href="#algo" leva até o elemento com id="algo" na página. -->
+        <ul class="menu-lista" id="menu-lista">
+          <li><a href="#historia">Nossa história</a></li>
+          <li><a href="#cerimonia">Cerimônia</a></li>
+          <li><a href="#recepcao">Recepção</a></li>
+          <li><a href="#presenca">Presença</a></li>
+          <li><a href="#presentes">Presentes</a></li>
+          <li><a href="#hospedagem">Hospedagem</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- <main> envolve o conteúdo PRINCIPAL da página. Só existe um por página. -->
+    <main>
+
+      <!-- =================================================================
+           1. CAPA
+           Cada <section> é uma seção do site. As classes "secao-branca" e
+           "secao-perola" definem a cor de fundo (no style.css), para
+           alternarmos entre branco puro e branco-pérola.
+           ================================================================= -->
+      <!-- A capa não usa "secao-branca": o fundo dela é a FOTO do casal.
+           No celular, a foto ocupa a capa inteira e o texto fica embaixo, sobre
+           uma faixa verde. No computador, a foto fica à esquerda e o texto à
+           direita (veja a classe "capa" no style.css). -->
+      <section class="secao capa" id="inicio" aria-label="Capa">
+
+        <!-- FOTO DA CAPA
+             - src: a foto "padrão", usada por navegadores que não entendem srcset.
+             - srcset: a LISTA de versões da foto, cada uma com sua largura real
+               ("800w" = 800 pixels de largura). O navegador escolhe sozinho a
+               menor que fique nítida na tela do convidado: celular comum baixa
+               a de 800, tela grande ou de alta definição baixa a de 1400.
+             - sizes: diz ao navegador QUANTO da largura da tela a foto vai ocupar,
+               para ele fazer essa escolha: em telas de 56rem ou mais (computador),
+               45% da largura ("45vw"); nas outras (celular), a largura toda ("100vw").
+             - width e height: a proporção da foto. O navegador reserva o espaço
+               ANTES de a foto chegar, e a página não "pula" quando ela carrega.
+             - alt: descreve a foto para quem não pode vê-la (leitores de tela)
+               e aparece no lugar dela se a imagem não carregar.
+             - fetchpriority="high": a foto da capa é a primeira coisa que se vê,
+               então pedimos ao navegador para baixá-la com prioridade. -->
+        <img class="capa-foto"
+             src="imagens/capa-celular.jpg"
+             srcset="imagens/capa-celular.jpg 800w, imagens/capa-computador.jpg 1400w"
+             sizes="(min-width: 56rem) 45vw, 100vw"
+             width="800" height="1422"
+             alt="Ana Laura e Gabriel juntos, sorrindo para a câmera"
+             fetchpriority="high">
+
+        <!-- Caixa com todo o texto da capa. Ela fica POR CIMA da foto: embaixo
+             no celular, à direita no computador. -->
+        <div class="capa-texto">
+
+          <!-- <h1> é o título MAIS importante da página, por isso usamos só um.
+               Ele diz ao navegador e ao Google: "este site é sobre Ana Laura & Gabriel".
+               (Escrito pelo Gabriel.) -->
+          <h1>Ana Laura &amp; Gabriel</h1>
+
+          <!-- ORNAMENTO decorativo: linha, losango, linha.
+               As duas linhas são criadas pelo CSS (::before e ::after);
+               aqui no HTML só existe o losango do meio (o <span>).
+               aria-hidden="true" faz o leitor de tela ignorar este enfeite,
+               porque ele não traz nenhuma informação. -->
+          <div class="ornamento" aria-hidden="true">
+            <span class="ornamento-losango"></span>
+          </div>
+
+          <!-- A data. A classe "data-por-extenso" permite que o script.js reescreva
+               este texto a partir do bloco CONFIGURAÇÕES (a mesma classe aparece
+               na seção Cerimônia). Se o JavaScript não funcionar, este texto
+               aparece do mesmo jeito. -->
+          <p class="capa-data data-por-extenso">Sábado, 18 de setembro de 2027</p>
+          <p class="capa-cidade">Anápolis, Goiás</p>
+
+          <!-- CONTAGEM REGRESSIVA
+               Os números começam com "--" e o script.js os atualiza a cada segundo.
+               role="timer" avisa aos leitores de tela que isto é um cronômetro.
+               Cada número fica num <span> com id próprio para o script achá-lo. -->
+          <div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para o casamento">
+            <div class="contagem-item">
+              <span class="contagem-numero" id="contagem-dias">--</span>
+              <span class="contagem-rotulo">dias</span>
+            </div>
+            <div class="contagem-item">
+              <span class="contagem-numero" id="contagem-horas">--</span>
+              <span class="contagem-rotulo">horas</span>
+            </div>
+            <div class="contagem-item">
+              <span class="contagem-numero" id="contagem-minutos">--</span>
+              <span class="contagem-rotulo">minutos</span>
+            </div>
+            <div class="contagem-item">
+              <span class="contagem-numero" id="contagem-segundos">--</span>
+              <span class="contagem-rotulo">segundos</span>
+            </div>
+          </div>
+
+          <!-- Mensagem para quando a data chegar. O atributo "hidden" a esconde;
+               o script.js a mostra no dia. -->
+          <p class="contagem-fim" id="contagem-fim" hidden>Chegou o grande dia!</p>
+
+        </div>
+        <!-- fim da caixa "capa-texto" -->
+      </section>
+
+      <!-- =================================================================
+           2. NOSSA HISTÓRIA
+           aria-labelledby liga a seção ao seu título <h2> (pelo id), para o
+           leitor de tela anunciar "seção Nossa história".
+           ================================================================= -->
+      <section class="secao secao-perola" id="historia" aria-labelledby="titulo-historia">
+        <!-- <div class="conteudo"> limita a largura do texto no computador,
+             para as linhas não ficarem compridas demais e cansativas de ler. -->
+        <div class="conteudo">
+          <!-- <h2> = título de segundo nível, abaixo do <h1>. -->
+          <h2 id="titulo-historia">Nossa história</h2>
+
+          <!-- ✏️ TEXTO DE EXEMPLO: troque pelos parágrafos de vocês. -->
+          <p>
+            Este é um texto de exemplo. Aqui vocês podem contar como se conheceram,
+            o primeiro encontro e como foi o pedido de casamento.
+          </p>
+          <p>
+            Dois ou três parágrafos curtos costumam ser suficientes para os convidados
+            conhecerem um pouco da história de vocês.
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. CERIMÔNIA
+           Duas partes: um DESTAQUE no topo (foto da capela com o nome) e,
+           embaixo, uma GRADE com o cartão de informações e o mapa.
+           "conteudo-largo" deixa esta seção mais larga que as outras,
+           para caberem o cartão e o mapa lado a lado no computador.
+           ================================================================= -->
+      <section class="secao secao-branca" id="cerimonia" aria-labelledby="titulo-cerimonia">
+        <div class="conteudo conteudo-largo">
+
+          <!-- ----- DESTAQUE -----
+               Por enquanto o fundo é verde, com um desenho de igreja.
+               ✏️ QUANDO A FOTO DA CAPELA CHEGAR:
+               1. coloque o arquivo reduzido em imagens/capela.jpg;
+               2. tire as marcações de comentário da tag <img> logo abaixo
+                  (apague a linha "INÍCIO DA FOTO" e a linha "FIM DA FOTO");
+               3. confira o crédito do autor da foto, que fica no fim da seção.
+               A foto fica POR CIMA do desenho, que deixa de aparecer. -->
+          <div class="cerimonia-destaque">
+
+            <!-- Desenho de igreja em SVG (só enfeite, por isso aria-hidden).
+                 - viewBox="0 0 64 64": o desenho é feito numa "folha" de
+                   64 × 64 unidades; o CSS decide o tamanho real na tela.
+                 - fill="none": sem preenchimento, só os contornos.
+                 - stroke="currentColor": a cor do contorno é a cor do texto
+                   ao redor (aqui, branco).
+                 - Cada <path> é um traço. Dentro do "d", M = "mover a caneta
+                   até" e as letras seguintes desenham linhas (v = vertical,
+                   h = horizontal, l = linha, a = arco).
+                 - focusable="false": impede que navegadores antigos deixem o
+                   desenho receber o foco do teclado. -->
+            <svg class="cerimonia-ilustracao" viewBox="0 0 64 64" fill="none"
+                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M32 3v11M27 8h10"/>              <!-- cruz -->
+              <path d="M20 30 32 16l12 14"/>            <!-- telhado da torre -->
+              <path d="M22 28v30h20V28"/>               <!-- torre -->
+              <path d="M8 58V40l14-8M56 58V40l-14-8"/>  <!-- alas laterais -->
+              <path d="M4 58h56"/>                      <!-- chão -->
+              <path d="M28 58v-9a4 4 0 0 1 8 0v9"/>     <!-- porta em arco -->
+              <circle cx="32" cy="37" r="3"/>           <!-- janela redonda -->
+            </svg>
+
+            <!-- INÍCIO DA FOTO (apague esta linha quando a foto chegar)
+            <img class="cerimonia-foto" src="imagens/capela.jpg"
+                 width="1400" height="933" loading="lazy"
+                 alt="Fachada da Capela Santa Rita de Cássia">
+            FIM DA FOTO (apague esta linha quando a foto chegar) -->
+
+            <div class="cerimonia-destaque-texto">
+              <h2 id="titulo-cerimonia">Cerimônia</h2>
+              <div class="ornamento" aria-hidden="true">
+                <span class="ornamento-losango"></span>
+              </div>
+              <!-- class="nome-capela": o script.js preenche com o nome das CONFIGURAÇÕES. -->
+              <p class="cerimonia-local nome-capela">Capela Santa Rita de Cássia</p>
+            </div>
+          </div>
+
+          <!-- ----- GRADE: cartão + mapa ----- -->
+          <div class="cerimonia-grade">
+
+            <div class="cartao">
+              <!-- <dl> = "lista de descrições": pares de nome (<dt>) e valor (<dd>).
+                   É a tag certa para informações do tipo "Endereço: tal lugar".
+                   Os ícones SVG ficam DENTRO do <dt>, porque um <dl> só aceita
+                   <dt>, <dd> e <div> como filhos diretos. -->
+              <dl class="detalhes">
+                <div class="detalhes-item">
+                  <dt>
+                    <!-- Ícone de alfinete de mapa -->
+                    <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                      <path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/>
+                      <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    Endereço
+                  </dt>
+                  <!-- class="endereco-capela": o script.js preenche com o endereço
+                       das CONFIGURAÇÕES (enquanto estiver vazio, fica "A definir"). -->
+                  <dd><span class="endereco-capela">Praça Lázaro Bispo Marçal, Qd 14, Lt 02, Bairro São José</span><br>Anápolis, Goiás</dd>
+                </div>
+                <div class="detalhes-item">
+                  <dt>
+                    <!-- Ícone de calendário -->
+                    <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                      <rect x="3" y="5" width="18" height="16" rx="2"/>
+                      <path d="M3 10h18M8 3v4M16 3v4"/>
+                    </svg>
+                    Data
+                  </dt>
+                  <!-- class="data-por-extenso": o script.js preenche a partir das CONFIGURAÇÕES. -->
+                  <dd class="data-por-extenso">Sábado, 18 de setembro de 2027</dd>
+                </div>
+                <div class="detalhes-item">
+                  <dt>
+                    <!-- Ícone de relógio -->
+                    <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M12 7v5l3 2"/>
+                    </svg>
+                    Horário
+                  </dt>
+                  <dd>A definir</dd>
+                </div>
+              </dl>
+
+              <!-- BOTÕES: são LINKS (<a>) com cara de botão, porque LEVAM para
+                   outro endereço. Regra prática: se leva a outro lugar, use <a>;
+                   se faz uma ação na própria página, use <button>.
+                   - target="_blank": abre numa nova aba, para o convidado não sair do site.
+                   - rel="noopener": medida de segurança que impede a nova aba de
+                     controlar a nossa página.
+                   Os endereços usam a LATITUDE e a LONGITUDE da capela, que apontam
+                   o ponto exato (uma busca pelo nome poderia achar outra igreja).
+                   No celular, eles abrem direto o aplicativo, se estiver instalado.
+                   O script.js remonta estes endereços a partir das CONFIGURAÇÕES. -->
+              <div class="botoes">
+                <a class="botao" id="botao-mapa"
+                   href="https://www.google.com/maps/search/?api=1&amp;query=-16.3317996,-48.9717484"
+                   target="_blank" rel="noopener">
+                  Abrir no Google Maps
+                </a>
+                <!-- "botao-contorno" é uma VARIAÇÃO do botão: só o contorno,
+                     para o Google Maps ficar como ação principal. -->
+                <a class="botao botao-contorno" id="botao-waze"
+                   href="https://waze.com/ul?ll=-16.3317996,-48.9717484&amp;navigate=yes"
+                   target="_blank" rel="noopener">
+                  Abrir no Waze
+                </a>
+              </div>
+            </div>
+
+            <!-- MAPA dentro da página.
+                 <iframe> é uma "janela" que mostra outro site dentro do nosso.
+                 - title: o leitor de tela anuncia o que é esta janela (obrigatório
+                   para acessibilidade).
+                 - loading="lazy": o mapa só carrega quando o convidado rola até
+                   aqui. Mapas são pesados, e quem não rolar não gasta dados.
+                 - O endereço "maps.google.com/maps?q=...&output=embed" é a forma
+                   SIMPLES de embutir um mapa do Google: não exige conta nem chave,
+                   mas não é documentada oficialmente. Se um dia parar, os botões
+                   acima continuam funcionando.
+                 - z=16 é o zoom (quanto maior, mais perto).
+                 O script.js remonta este endereço a partir das CONFIGURAÇÕES. -->
+            <iframe class="mapa" id="mapa-capela"
+                    title="Mapa com a localização da Capela Santa Rita de Cássia"
+                    src="https://maps.google.com/maps?q=-16.3317996,-48.9717484&amp;z=16&amp;output=embed"
+                    loading="lazy"></iframe>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. RECEPÇÃO
+           ================================================================= -->
+      <section class="secao secao-perola" id="recepcao" aria-labelledby="titulo-recepcao">
+        <div class="conteudo">
+          <h2 id="titulo-recepcao">Recepção</h2>
+          <p>Local e horário a definir.</p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. CONFIRMAÇÃO DE PRESENÇA
+           ================================================================= -->
+      <section class="secao secao-branca" id="presenca" aria-labelledby="titulo-presenca">
+        <div class="conteudo">
+          <h2 id="titulo-presenca">Confirmação de presença</h2>
+          <p>
+            Toque no botão abaixo para abrir o WhatsApp com uma mensagem pronta.
+            É só completar com o seu nome e quantas pessoas vêm.
+          </p>
+
+          <!-- O botão começa DESATIVADO, mostrando "Em breve".
+               - Sem href, o link não leva a lugar nenhum.
+               - aria-disabled="true" avisa ao leitor de tela que está desativado.
+               Quando houver um número nas CONFIGURAÇÕES, o script.js coloca o
+               endereço do WhatsApp e troca o texto. Assim o botão nunca "quebra". -->
+          <a class="botao botao-inativo" id="botao-whatsapp"
+             target="_blank" rel="noopener" aria-disabled="true">
+            Em breve
+          </a>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. PRESENTES
+           ================================================================= -->
+      <section class="secao secao-perola" id="presentes" aria-labelledby="titulo-presentes">
+        <div class="conteudo">
+          <h2 id="titulo-presentes">Presentes</h2>
+          <p>Se quiser nos presentear, use a chave Pix abaixo.</p>
+
+          <!-- Caixa que mostra a chave Pix. O script.js coloca a chave aqui. -->
+          <p class="pix">
+            <span class="pix-rotulo">Chave Pix:</span>
+            <span class="pix-chave" id="chave-pix">a definir</span>
+          </p>
+
+          <!-- Aqui usamos <button> (e não <a>) porque o botão faz uma AÇÃO na
+               própria página: copiar a chave. Ele começa com "disabled"
+               (desativado) e o script.js o ativa se houver chave configurada. -->
+          <button class="botao" id="botao-pix" type="button" disabled>
+            Em breve
+          </button>
+
+          <!-- Mensagem de aviso ("Chave copiada!").
+               role="status" faz o leitor de tela LER em voz alta o texto
+               quando ele aparecer, sem interromper o que a pessoa está fazendo. -->
+          <p class="aviso" id="aviso-pix" role="status"></p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. HOSPEDAGEM E TRANSPORTE
+           ================================================================= -->
+      <section class="secao secao-branca" id="hospedagem" aria-labelledby="titulo-hospedagem">
+        <div class="conteudo">
+          <h2 id="titulo-hospedagem">Hospedagem e transporte</h2>
+          <!-- ✏️ TEXTO DE EXEMPLO: troque quando tiverem as dicas. -->
+          <p>Em breve, dicas de hospedagem e transporte em Anápolis.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================================
+         RODAPÉ
+         <footer> = rodapé da página.
+         ===================================================================== -->
+    <footer class="rodape">
+      <p class="rodape-nomes">Ana Laura &amp; Gabriel</p>
+      <p>2027</p>
+    </footer>
+
+  </body>
+</html>

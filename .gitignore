@@ -1,0 +1,15 @@
+# .gitignore: arquivos que o git deve IGNORAR.
+# Nada desta lista entra nos commits nem vai para o GitHub.
+# Linhas que começam com "#" são comentários.
+
+# Foto ORIGINAL da capa: é pesada (900 KB), não é usada pelo site
+# (o site usa as versões reduzidas capa-celular.jpg e capa-computador.jpg)
+# e pode carregar dados escondidos do celular.
+imagens/capa.JPG
+
+# Anotações do projeto para o Claude (regras do "modo professor" e dados).
+# Não fazem parte do site e não precisam ficar públicas.
+CLAUDE.md
+
+# Marcadores que o Windows cria em arquivos baixados da internet.
+*:Zone.Identifier

@@ -1,0 +1,891 @@
+/* =========================================================
+   style.css: a APARÊNCIA do site do casamento
+   Este arquivo está ligado ao index.html pela tag <link>.
+
+   Isto é um COMENTÁRIO de CSS: tudo entre barra-asterisco e
+   asterisco-barra é ignorado pelo navegador.
+
+   Formato de toda regra:
+     seletor {
+       propriedade: valor;
+     }
+
+   Organização deste arquivo (de cima para baixo):
+     1. Variáveis (cores, fontes, medidas)
+     2. Ajustes gerais da página
+     3. Menu fixo
+     4. Seções e capa
+     5. Componentes (botões, contagem, Pix...)
+     6. Rodapé
+     7. Ajustes para telas grandes (computador)
+   ========================================================= */
+
+
+/* =========================================================
+   1. VARIÁVEIS
+   ":root" é a raiz da página: as variáveis criadas aqui valem
+   no site inteiro. Toda variável começa com dois traços (--).
+   Para usar: var(--nome-da-variavel).
+   Para mudar uma cor do site todo, basta mudar AQUI.
+   ========================================================= */
+:root {
+  /* --- Cores --- */
+  --verde-principal: #2f5d46;  /* o verde escolhido pelo Gabriel */
+  --verde-claro: #e4ede6;      /* fundos suaves (quadradinhos da contagem) */
+  --branco-puro: #ffffff;      /* fundo das seções "brancas" */
+  --branco-perola: #f4f1ea;    /* fundo das seções "pérola" (branco mais quente) */
+  --texto-escuro: #1f2a22;     /* cor do texto comum: quase preto, puxado para o verde */
+
+  /* --- Fontes ---
+     Cada fonte é uma LISTA em ordem de preferência: se o aparelho não tiver
+     a primeira, o navegador tenta a próxima.
+     - Títulos: "EB Garamond", baixada do Google Fonts (veja o <link>
+       no <head> do index.html). Se ela não carregar (sem internet, por exemplo),
+       o navegador usa a Georgia, que já vem instalada nos aparelhos.
+     - Texto: "system-ui" é a fonte padrão do aparelho (a mesma do celular ou
+       do Windows). É simples, fácil de ler e não precisa ser baixada. */
+  --fonte-titulos: "EB Garamond", Georgia, "Times New Roman", serif;
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* --- Medidas --- */
+  --altura-menu: 3.5rem;  /* altura do menu fixo (3.5 × 16px = 56px) */
+}
+
+
+/* =========================================================
+   2. AJUSTES GERAIS
+   ========================================================= */
+
+/* O asterisco (*) significa "todos os elementos".
+   box-sizing: border-box faz a largura de um elemento INCLUIR o
+   espaçamento interno (padding) e a borda. Sem isso, uma caixa com
+   width: 100% e padding fica MAIOR que a tela, e aparece a rolagem
+   horizontal que queremos evitar. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* O atributo "hidden" do HTML esconde um elemento. Mas, se o CSS der um
+   "display" para esse elemento (como fazemos com a contagem), o hidden
+   para de funcionar. Esta regra garante que "hidden" SEMPRE esconda.
+   O !important dá prioridade máxima à regra. Use raramente, só em casos
+   como este. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  /* Rolagem suave ao clicar nos links do menu. */
+  scroll-behavior: smooth;
+
+  /* Ao rolar até uma seção, deixa um espaço do tamanho do menu fixo no topo.
+     Sem isso, o título da seção ficaria escondido atrás do menu. */
+  scroll-padding-top: var(--altura-menu);
+}
+
+/* Algumas pessoas ficam enjoadas com animações e configuram o aparelho para
+   reduzir movimentos. Respeitamos essa escolha desligando a rolagem suave. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  /* Os navegadores colocam uma margem padrão no body. Zeramos para o
+     fundo das seções ir de ponta a ponta da tela. */
+  margin: 0;
+
+  background-color: var(--branco-puro);
+  color: var(--texto-escuro);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+
+  /* Altura da linha: 1.6 × o tamanho da letra. Linhas mais espaçadas
+     deixam o texto mais confortável de ler. */
+  line-height: 1.6;
+
+  /* Centraliza o texto (escolha do Gabriel na primeira etapa). */
+  text-align: center;
+
+  /* Se uma palavra for comprida demais para a tela (como um link),
+     ela quebra em vez de empurrar a página para o lado. */
+  overflow-wrap: break-word;
+}
+
+/* Títulos: fonte com serifa e cor verde.
+   A vírgula entre "h1" e "h2" aplica a MESMA regra aos dois. */
+h1,
+h2 {
+  font-family: var(--fonte-titulos);
+  /* Os navegadores deixam títulos em negrito (peso 700), mas só baixamos os
+     pesos 500 e 600 da EB Garamond. 500 (médio) fica elegante e ainda legível. */
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--verde-principal);  /* o verde do Gabriel, agora vindo da variável */
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin: 0 0 1rem;  /* margem: em cima 0, nos lados 0, embaixo 1rem */
+}
+
+h2 {
+  font-size: 2rem;
+  margin: 0 0 1.5rem;
+}
+
+/* Contorno que aparece ao navegar pelo TECLADO (tecla Tab).
+   ":focus-visible" só aparece no teclado, não no clique do mouse.
+   É essencial para quem não usa mouse saber onde está na página. */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--verde-principal);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   3. MENU FIXO
+   ========================================================= */
+
+.topo {
+  /* "fixed" cola o elemento na tela: ele não sai do lugar ao rolar a página.
+     top/left/right: 0 o prendem no topo, de uma ponta à outra. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  /* z-index decide quem fica "na frente" quando elementos se sobrepõem.
+     Quanto maior, mais na frente. O menu precisa ficar acima das seções. */
+  z-index: 10;
+
+  background-color: var(--branco-puro);
+  border-bottom: 1px solid var(--verde-claro);
+}
+
+.menu {
+  /* FLEXBOX: organiza os filhos (iniciais, botão e lista) em linha.
+     - flex-wrap: wrap deixa a lista "quebrar" para uma linha de baixo
+       quando o menu abre no celular.
+     - align-items: center centraliza na vertical.
+     - justify-content: space-between põe as iniciais na esquerda e o
+       botão na direita, com o espaço sobrando no meio. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: var(--altura-menu);
+  max-width: 70rem;     /* em telas muito largas, o menu não se espalha demais */
+  margin: 0 auto;       /* "auto" nos lados centraliza a caixa na tela */
+  padding: 0 1.25rem;   /* espaço interno: 0 em cima/embaixo, 1.25rem nos lados */
+}
+
+/* As iniciais "A & G" */
+.menu-marca {
+  font-family: var(--fonte-titulos);
+  font-size: 1.25rem;
+  color: var(--verde-principal);
+  text-decoration: none;  /* tira o sublinhado padrão dos links */
+}
+
+/* Botão "Menu" (só aparece no celular) */
+.menu-botao {
+  font: inherit;  /* botões não herdam a fonte da página sozinhos; aqui mandamos herdar */
+  color: var(--verde-principal);
+  background: none;
+  border: 1px solid var(--verde-principal);
+  border-radius: 4px;  /* cantos levemente arredondados */
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;     /* mãozinha ao passar o mouse */
+}
+
+/* A lista de links. No celular ela começa ESCONDIDA (display: none). */
+.menu-lista {
+  display: none;
+  list-style: none;  /* tira as bolinhas da lista */
+  margin: 0;
+  padding: 0 0 1rem;
+  width: 100%;       /* ocupa a linha inteira, embaixo das iniciais e do botão */
+}
+
+/* Quando o script.js coloca a classe "aberto" na lista, ela aparece.
+   Repare que não há espaço entre ".menu-lista" e ".aberto": isso significa
+   "elemento que tem AS DUAS classes ao mesmo tempo". */
+.menu-lista.aberto {
+  display: block;
+}
+
+.menu-lista a {
+  display: block;        /* o link ocupa a linha toda: fica mais fácil de tocar no celular */
+  padding: 0.75rem 0;
+  color: var(--texto-escuro);
+  text-decoration: none;
+}
+
+/* ":hover" = quando o mouse está em cima. */
+.menu-lista a:hover {
+  color: var(--verde-principal);
+  text-decoration: underline;
+}
+
+
+/* =========================================================
+   4. SEÇÕES E CAPA
+   ========================================================= */
+
+/* Toda seção tem um espaço interno generoso, que dá "respiro" ao visual. */
+.secao {
+  padding: 4rem 1.25rem;
+}
+
+/* Fundos alternados: branco puro e branco-pérola. */
+.secao-branca {
+  background-color: var(--branco-puro);
+}
+
+.secao-perola {
+  background-color: var(--branco-perola);
+}
+
+/* Limita a largura do texto. Linhas muito longas cansam a leitura. */
+.conteudo {
+  max-width: 40rem;
+  margin: 0 auto;  /* centraliza a caixa */
+}
+
+/* Variação mais larga, para seções com duas colunas (como a Cerimônia).
+   O elemento tem as DUAS classes ("conteudo conteudo-largo"): ganha tudo do
+   .conteudo e, como esta regra vem depois, a largura máxima daqui vence. */
+.conteudo-largo {
+  max-width: 60rem;
+}
+
+.capa {
+  /* A capa ocupa a altura da tela inteira.
+     "vh" = porcentagem da altura da tela (100vh = tela toda).
+     Escrevemos duas vezes de propósito: navegadores novos entendem "svh",
+     que desconta a barra de endereço do celular. Os antigos ignoram a
+     segunda linha e ficam com a primeira. */
+  min-height: 100vh;
+  min-height: 100svh;
+
+  /* position: relative transforma a capa na "moldura" da foto: a foto,
+     que tem position: absolute, se posiciona em relação a ESTA caixa,
+     e não à página inteira. */
+  position: relative;
+
+  /* Flexbox em COLUNA com justify-content: flex-end, que EMPURRA o texto
+     para o FIM (embaixo) da capa. Assim os rostos, no alto da foto, ficam livres. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  /* Tira o espaçamento padrão das seções: a foto vai de ponta a ponta. */
+  padding: 0;
+
+  /* overflow: hidden corta qualquer pedaço da foto que passe da capa. */
+  overflow: hidden;
+
+  /* Cor de fundo enquanto a foto ainda está carregando (internet lenta). */
+  background-color: var(--verde-principal);
+}
+
+/* A FOTO, esticada atrás do texto como um fundo. */
+.capa-foto {
+  /* "absolute" tira a foto do fluxo normal e a prende às bordas da capa.
+     inset: 0 é um atalho para top: 0; right: 0; bottom: 0; left: 0. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  /* object-fit: cover preenche todo o espaço SEM distorcer a foto,
+     cortando o que sobrar (como uma foto num porta-retrato menor que ela). */
+  object-fit: cover;
+
+  /* Qual parte da foto fica visível quando há corte.
+     "center 30%" = centralizada na horizontal e, na vertical, mais perto do
+     topo, onde estão os rostos. */
+  object-position: center 30%;
+}
+
+/* A caixa de TEXTO, por cima da foto, na parte de baixo. */
+.capa-texto {
+  /* position: relative coloca a caixa numa "camada" ACIMA da foto absolute.
+     (Sem isso, a foto, que vem antes no HTML, ficaria por cima do texto.) */
+  position: relative;
+
+  /* Espaço interno: bem grande em cima (6rem), para caber o degradê suave
+     onde a foto "se dissolve" no verde. */
+  padding: 6rem 1.25rem 2.5rem;
+
+  /* O fundo é um degradê do TRANSPARENTE (deixa a foto aparecer) para o
+     verde sólido. "transparent 0" = começa transparente no topo;
+     "var(--verde-principal) 6rem" = a partir de 6rem já é verde sólido.
+     Todo o texto fica na parte sólida: contraste garantido de cerca de 7,5 para 1. */
+  background: linear-gradient(to bottom, transparent 0, var(--verde-principal) 6rem);
+
+  /* Texto BRANCO, porque agora o fundo é verde-escuro. */
+  color: var(--branco-puro);
+}
+
+/* O título na capa fica branco.
+   ".capa h1" quer dizer "um h1 que está DENTRO de .capa". Ele é mais
+   ESPECÍFICO que o "h1" sozinho lá de cima (classe + tag vence só tag),
+   por isso ganha a disputa. Os outros títulos do site continuam verdes. */
+.capa h1 {
+  color: var(--branco-puro);
+}
+
+.capa-data {
+  font-family: var(--fonte-titulos);
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.capa-cidade {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;  /* deixa em MAIÚSCULAS só na tela (o HTML continua normal) */
+  letter-spacing: 0.1em;      /* espaço entre as letras, um toque elegante */
+}
+
+/* Celulares de tela BAIXA (até 700 pixels de altura, como 360 × 640).
+   Uma media query também pode olhar a ALTURA da tela, não só a largura.
+   Aqui o texto da capa fica mais compacto, para não cobrir os rostos.
+   "and (orientation: portrait)" = E a tela está "em pé" (mais alta que larga).
+   Sem isso, a regra valeria também em notebooks, onde as barras do navegador
+   deixam a página com menos de 700 pixels de altura. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .capa-texto {
+    padding-top: 3.5rem;  /* degradê mais curto */
+    background: linear-gradient(to bottom, transparent 0, var(--verde-principal) 3.5rem);
+  }
+
+  .capa h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .capa-cidade {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ----- Ornamento: linha ◆ linha ----- */
+.ornamento {
+  /* Flexbox em linha: [linha] [losango] [linha], centralizados na vertical. */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;  /* espaço entre as linhas e o losango */
+
+  width: 100%;
+  max-width: 14rem;           /* comprimento total do ornamento */
+  margin: 0 auto 1.25rem;     /* centraliza e dá espaço embaixo, antes da data */
+}
+
+/* As duas linhas. "::before" cria um elemento ANTES do conteúdo do ornamento
+   (à esquerda do losango) e "::after" cria um DEPOIS (à direita).
+   A vírgula aplica a mesma regra aos dois.
+   "currentColor" = "a mesma cor do texto ao redor". Como o texto da capa é
+   branco, o ornamento fica branco também, sem precisarmos repetir a cor. */
+.ornamento::before,
+.ornamento::after {
+  content: "";  /* obrigatório: sem "content", o pseudo-elemento não aparece */
+  flex: 1;      /* cada linha "estica" para ocupar o espaço que sobra */
+  height: 1px;  /* uma linha fina */
+  background-color: currentColor;
+}
+
+/* O losango: um quadradinho girado 45 graus. */
+.ornamento-losango {
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: currentColor;
+
+  /* transform muda a forma do elemento sem mexer no resto do layout.
+     rotate(45deg) gira 45 graus ("deg" = graus). */
+  transform: rotate(45deg);
+}
+
+
+/* =========================================================
+   5. COMPONENTES
+   ========================================================= */
+
+/* ----- Contagem regressiva ----- */
+.contagem {
+  /* GRID: divide o espaço em colunas.
+     repeat(4, 1fr) = 4 colunas de tamanhos iguais ("1fr" = uma fração do espaço). */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;  /* espaço entre os quadradinhos */
+
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;  /* centraliza a grade dentro da caixa de texto */
+}
+
+.contagem-item {
+  display: flex;
+  flex-direction: column;  /* número em cima, rótulo embaixo */
+  padding: 0.75rem 0.25rem;
+
+  /* Quadradinhos brancos com borda verde-clara: se destacam sobre o
+     verde da capa, e os números verdes continuam bem legíveis. */
+  background-color: var(--branco-puro);
+
+  /* Cor do texto escura DE PROPÓSITO: sem esta linha, os rótulos ("dias",
+     "horas"...) HERDARIAM o branco da caixa de texto da capa e ficariam
+     invisíveis (branco sobre branco). */
+  color: var(--texto-escuro);
+  border: 1px solid var(--verde-claro);
+  border-radius: 8px;
+}
+
+.contagem-numero {
+  font-family: var(--fonte-titulos);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--verde-principal);
+
+  /* Dois ajustes nos algarismos:
+     - lining-nums: fontes clássicas como a EB Garamond usam números "de estilo antigo",
+       que sobem e descem como letras (o "8" é alto, o "1" é baixo). Num relógio
+       isso parece torto; lining-nums pede números todos da mesma altura.
+     - tabular-nums: todos os algarismos com a mesma largura. Sem isso, os
+       números "tremem" a cada segundo, porque o "1" é mais estreito que o "8". */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.contagem-rotulo {
+  font-size: 0.8rem;
+}
+
+.contagem-fim {
+  font-family: var(--fonte-titulos);
+  font-size: 1.5rem;
+  /* Sem "color": herda o branco da caixa de texto da capa. */
+}
+
+/* ----- Seção Cerimônia: DESTAQUE (foto da capela com o nome) -----
+   Mesma técnica da capa: a foto fica "absolute" atrás, e o texto fica
+   numa caixa "relative" por cima, na parte de baixo. */
+.cerimonia-destaque {
+  position: relative;  /* "moldura" para o desenho e a foto, que são absolute */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;  /* empurra o texto para baixo */
+
+  min-height: 18rem;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  overflow: hidden;  /* corta a foto nos cantos arredondados */
+
+  /* Fundo PROVISÓRIO, enquanto a foto da capela não chega. */
+  background-color: var(--verde-principal);
+  color: var(--branco-puro);
+}
+
+/* O desenho de igreja (SVG), centralizado no alto do destaque.
+   left: 50% leva a BORDA ESQUERDA do desenho até o meio; translateX(-50%)
+   puxa o desenho de volta pela metade da largura dele. Resultado: centralizado. */
+.cerimonia-ilustracao {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6rem;
+  height: 6rem;
+  opacity: 0.35;  /* bem suave: é só um enfeite */
+}
+
+/* A foto da capela (quando chegar): cobre o destaque inteiro.
+   Como vem DEPOIS do desenho no HTML, fica por cima dele. */
+.cerimonia-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cerimonia-destaque-texto {
+  position: relative;  /* camada acima da foto */
+  padding: 3rem 1.25rem 1.5rem;
+
+  /* Degradê do transparente para o verde: com a foto, ela "se dissolve" no
+     verde atrás do texto. Hoje, sobre o fundo verde, ele nem aparece. */
+  background: linear-gradient(to bottom, transparent 0, var(--verde-principal) 3rem);
+}
+
+/* O título "Cerimônia" fica branco aqui dentro (igual ao h1 da capa). */
+.cerimonia-destaque h2 {
+  color: var(--branco-puro);
+  margin-bottom: 0.5rem;
+}
+
+.cerimonia-destaque .ornamento {
+  margin-bottom: 0.75rem;
+}
+
+.cerimonia-local {
+  margin: 0;
+  font-family: var(--fonte-titulos);
+  font-size: 1.5rem;
+}
+
+/* ----- Seção Cerimônia: GRADE com cartão e mapa -----
+   No celular, uma coluna só: cartão em cima, mapa embaixo.
+   (No computador, duas colunas: veja o fim do arquivo.) */
+.cerimonia-grade {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* O CARTÃO de informações. */
+.cartao {
+  padding: 1.5rem;
+  text-align: left;  /* com ícones, o texto alinhado à esquerda fica mais organizado */
+  background-color: var(--branco-perola);
+  border-radius: 12px;
+
+  /* SOMBRA suave, que faz o cartão "flutuar" sobre a página.
+     Os valores são: deslocamento horizontal (0), vertical (4px),
+     desfoque (16px) e a cor. rgba(31, 42, 34, 0.08) é o nosso
+     --texto-escuro (#1f2a22) escrito em números, com só 8% de opacidade:
+     a variável não permite mudar a transparência, por isso a cor é repetida aqui. */
+  box-shadow: 0 4px 16px rgba(31, 42, 34, 0.08);
+}
+
+/* ----- Detalhes (Endereço, Data, Horário) ----- */
+.detalhes {
+  margin: 0;
+}
+
+.detalhes-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--verde-claro);  /* linha fina separando os itens */
+}
+
+/* ":last-child" = o ÚLTIMO item da lista. Ele não precisa da linha embaixo. */
+.detalhes-item:last-child {
+  border-bottom: none;
+}
+
+.detalhes dt {
+  /* Flexbox para alinhar o ícone e o rótulo na mesma linha. */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--verde-principal);
+}
+
+.detalhes dd {
+  margin: 0;  /* o navegador coloca um recuo à esquerda no <dd>; tiramos */
+  font-size: 1.125rem;
+
+  /* Recuo do tamanho do ícone + o espaço (1.25rem + 0.5rem), para o texto
+     ficar alinhado com o rótulo, e não embaixo do ícone. */
+  padding-left: 1.75rem;
+}
+
+/* Os ícones SVG: tamanho fixo e sem "encolher" dentro do flexbox. */
+.icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+/* ----- Mapa dentro da página (iframe) ----- */
+.mapa {
+  display: block;
+  width: 100%;
+
+  /* aspect-ratio: a caixa tem formato 4 por 3. A ALTURA é calculada
+     sozinha a partir da largura, em qualquer tamanho de tela. */
+  aspect-ratio: 4 / 3;
+
+  border: 0;  /* iframes vêm com uma borda padrão; tiramos */
+  border-radius: 12px;
+
+  /* Cor que aparece enquanto o mapa carrega. */
+  background-color: var(--verde-claro);
+}
+
+/* Grupo de botões lado a lado. "flex-wrap: wrap" deixa o segundo botão
+   descer para a linha de baixo se não couber (em telas estreitas). */
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ----- Botões -----
+   A classe .botao serve tanto para links (<a>) quanto para <button>,
+   para que os dois tenham a mesma aparência. */
+.botao {
+  display: inline-block;  /* links são "inline" e ignoram padding vertical; isto corrige */
+  padding: 0.85rem 1.75rem;
+
+  font: inherit;
+  font-weight: 600;  /* seminegrito */
+  color: var(--branco-puro);
+  text-decoration: none;
+
+  background-color: var(--verde-principal);
+  border: 2px solid var(--verde-principal);
+  border-radius: 999px;  /* um número bem grande deixa as pontas totalmente redondas */
+  cursor: pointer;
+
+  /* Animação suave de 0.2 segundo quando as cores mudam (no hover). */
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Ao passar o mouse: as cores se invertem (fundo branco, texto verde). */
+.botao:hover {
+  background-color: var(--branco-puro);
+  color: var(--verde-principal);
+}
+
+/* VARIAÇÃO "contorno": só a borda, com fundo transparente.
+   Serve para uma ação secundária ao lado da principal (como o Waze ao
+   lado do Google Maps). Ao passar o mouse, as cores se invertem. */
+.botao-contorno {
+  background-color: transparent;
+  color: var(--verde-principal);
+}
+
+.botao-contorno:hover {
+  background-color: var(--verde-principal);
+  color: var(--branco-puro);
+}
+
+/* Botões DESATIVADOS ("Em breve"):
+   - .botao-inativo é o link do WhatsApp sem número;
+   - .botao:disabled é o <button> do Pix sem chave.
+   Ficam com borda tracejada e fundo transparente, para parecer
+   "ainda não disponível". Estas regras vêm DEPOIS do :hover de propósito:
+   no CSS, quando duas regras têm a mesma força, vale a última. */
+.botao-inativo,
+.botao-inativo:hover,
+.botao:disabled,
+.botao:disabled:hover {
+  background-color: transparent;
+  color: var(--verde-principal);
+  border-style: dashed;
+  cursor: not-allowed;  /* cursor de "proibido" */
+}
+
+/* ----- Pix ----- */
+.pix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  background-color: var(--branco-puro);
+  border: 1px dashed var(--verde-principal);
+  border-radius: 8px;
+}
+
+.pix-rotulo {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--verde-principal);
+}
+
+.pix-chave {
+  /* Fonte "monoespaçada" (todas as letras com a mesma largura), que facilita
+     conferir a chave caractere por caractere. */
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1rem;
+
+  /* Chaves aleatórias do Pix são longas e sem espaços. Isto permite quebrar
+     em qualquer letra, para não criar rolagem horizontal no celular. */
+  word-break: break-all;
+}
+
+/* Mensagem "Chave copiada!" */
+.aviso {
+  min-height: 1.6em;  /* reserva o espaço da linha, para a página não "pular" quando a mensagem aparece */
+  margin: 1rem 0 0;
+  font-weight: 600;
+  color: var(--verde-principal);
+}
+
+
+/* ----- Animação de "surgir" ao rolar a página -----
+   Estas regras só valem quando a página tem a classe "animacoes",
+   que o script.js coloca no <html>. O espaço entre ".animacoes" e
+   ".revelar" significa "um .revelar que está DENTRO de .animacoes".
+   Se o JavaScript não rodar, a classe não existe e nada fica escondido. */
+
+/* Estado "esperando": transparente e um pouco abaixo do lugar final. */
+.animacoes .revelar {
+  opacity: 0;  /* 0 = invisível; 1 = totalmente visível */
+
+  /* translateY empurra o elemento na vertical sem mexer no layout
+     (os outros elementos não saem do lugar). */
+  transform: translateY(1.5rem);
+}
+
+/* Estado "visível": o script.js coloca a classe "visivel" quando o
+   elemento entra na tela. */
+.animacoes .revelar.visivel {
+  opacity: 1;
+  transform: none;  /* volta para o lugar original */
+
+  /* transition: QUAIS propriedades animar, em QUANTO tempo e com que "ritmo".
+     "ease-out" começa rápido e desacelera no fim, como algo que pousa suave.
+     Por que a transition fica AQUI, e não no estado "esperando"?
+     A transição vale para o estado de CHEGADA. Aqui, só o "surgir" é animado,
+     e o "esconder" inicial é instantâneo. Se ficasse lá em cima, o navegador
+     também animaria o esconder, e uma seção já na tela ao abrir a página
+     (por um link direto, como ...#presentes) daria uma "piscada". */
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+/* Segurança extra: mesmo que a classe "animacoes" apareça, quem pediu
+   "reduzir movimento" no aparelho vê tudo parado e visível. */
+@media (prefers-reduced-motion: reduce) {
+  .animacoes .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+   6. RODAPÉ
+   ========================================================= */
+.rodape {
+  padding: 2.5rem 1.25rem;
+  background-color: var(--verde-principal);
+  color: var(--branco-puro);  /* texto branco no fundo verde: contraste de cerca de 7,5 para 1 */
+}
+
+.rodape p {
+  margin: 0;
+}
+
+.rodape-nomes {
+  font-family: var(--fonte-titulos);
+  font-size: 1.5rem;
+}
+
+
+/* =========================================================
+   7. TELAS GRANDES (computador e tablet deitado)
+   Tudo dentro deste bloco só vale quando a tela tem PELO MENOS
+   56rem de largura (cerca de 900 pixels). Como escrevemos o
+   celular primeiro (mobile first), aqui só ajustamos o que muda.
+   ========================================================= */
+@media (min-width: 56rem) {
+
+  /* No computador cabem todos os links: o botão "Menu" some... */
+  .menu-botao {
+    display: none;
+  }
+
+  /* ...e a lista aparece sempre, em linha. */
+  .menu-lista {
+    display: flex;
+    gap: 1.5rem;
+    width: auto;
+    padding: 0;
+  }
+
+  .menu-lista a {
+    padding: 0.5rem 0;
+  }
+
+  /* Títulos e espaços maiores, aproveitando a tela. */
+  h1 {
+    font-size: 4rem;
+  }
+
+  h2 {
+    font-size: 2.5rem;
+  }
+
+  .secao {
+    padding: 6rem 2rem;
+  }
+
+  /* ----- CAPA NO COMPUTADOR: foto à esquerda, texto à direita -----
+     A foto é vertical e a tela é horizontal: esticada na largura toda,
+     ela ficaria tão ampliada que o texto cobriria os rostos. Por isso,
+     aqui a foto ocupa só a coluna da esquerda, na altura toda.
+     Estas regras vêm DEPOIS de ".secao" de propósito: a capa também tem
+     a classe "secao", e, com a mesma força, vale a regra que vem por último. */
+  .capa {
+    padding: 0;
+  }
+
+  /* A foto continua "absolute" (presa à esquerda pelo inset: 0),
+     mas agora com só 45% da largura. */
+  .capa-foto {
+    width: 45%;
+  }
+
+  .capa-texto {
+    /* Margem esquerda de 45%: a caixa começa onde a foto termina. */
+    margin-left: 45%;
+
+    /* Ocupa a altura toda da tela, como a foto. */
+    min-height: 100vh;
+    min-height: 100svh;
+
+    /* Flexbox em coluna para centralizar o texto na vertical. */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    /* Em cima, espaço para o menu fixo; nos lados, respiro. */
+    padding: calc(var(--altura-menu) + 2rem) 3rem 3rem;
+
+    /* Aqui não há foto atrás do texto: o fundo é só o verde, sem degradê. */
+    background: var(--verde-principal);
+  }
+
+  .contagem {
+    max-width: 32rem;
+    gap: 1rem;
+  }
+
+  /* Cerimônia: destaque mais alto e grade com DUAS colunas iguais
+     (cartão à esquerda, mapa à direita). */
+  .cerimonia-destaque {
+    min-height: 22rem;
+  }
+
+  .cerimonia-grade {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* No computador, o mapa acompanha a altura do cartão ao lado,
+     em vez de seguir a proporção 4 por 3. */
+  .mapa {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 20rem;
+  }
+
+  .contagem-numero {
+    font-size: 2.5rem;
+  }
+}
