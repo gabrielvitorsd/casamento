@@ -35,6 +35,16 @@
   --branco-puro: #ffffff;      /* fundo das seções "brancas" */
   --branco-perola: #f4f1ea;    /* fundo das seções "pérola" (branco mais quente) */
   --texto-escuro: #1f2a22;     /* cor do texto comum: quase preto, puxado para o verde */
+  --dourado: #f2c14e;          /* cor de DESTAQUE: o mesmo dourado das alianças do favicon */
+
+  /* Texto "suave" (secundário), para legendas e detalhes.
+     color-mix() MISTURA duas cores: aqui, 72% do texto escuro com 28% do
+     branco-pérola. Assim não criamos um código de cor novo: se o texto
+     escuro mudar, o suave muda junto. Contraste sobre o pérola: cerca de 5 para 1. */
+  --texto-suave: color-mix(in srgb, var(--texto-escuro) 72%, var(--branco-perola));
+
+  /* Sombra suave, também derivada do texto escuro (10% dele, o resto transparente). */
+  --sombra: 0 4px 16px color-mix(in srgb, var(--texto-escuro) 10%, transparent);
 
   /* --- Fontes ---
      Cada fonte é uma LISTA em ordem de preferência: se o aparelho não tiver
@@ -295,14 +305,19 @@ button:focus-visible {
   background-color: var(--verde-principal);
 }
 
-/* A FOTO, esticada atrás do texto como um fundo. */
+/* A FOTO, atrás do texto como um fundo. */
 .capa-foto {
-  /* "absolute" tira a foto do fluxo normal e a prende às bordas da capa.
-     inset: 0 é um atalho para top: 0; right: 0; bottom: 0; left: 0. */
+  /* "absolute" tira a foto do fluxo normal e a prende ao canto de cima da capa.
+     No celular, a foto tem a ALTURA DA TELA (100svh), e não a da capa inteira:
+     como o cartão da contagem é grande, a capa fica mais alta que a tela, e
+     uma foto "esticada" até o fim seria ampliada demais (os rostos sairiam
+     do quadro). Abaixo da foto, o verde da capa continua. */
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;   /* para navegadores antigos, que não conhecem "svh" */
+  height: 100svh;
 
   /* object-fit: cover preenche todo o espaço SEM distorcer a foto,
      cortando o que sobrar (como uma foto num porta-retrato menor que ela). */
@@ -319,6 +334,13 @@ button:focus-visible {
   /* position: relative coloca a caixa numa "camada" ACIMA da foto absolute.
      (Sem isso, a foto, que vem antes no HTML, ficaria por cima do texto.) */
   position: relative;
+
+  /* Empurra a caixa para baixo, até os nomes e a data ficarem no fim da
+     PRIMEIRA tela (altura da tela menos uns 17rem, o espaço desse texto).
+     O cartão da contagem começa logo depois: o convidado vê a foto e os
+     nomes primeiro e encontra a contagem ao rolar um pouco. */
+  margin-top: calc(100vh - 17rem);
+  margin-top: calc(100svh - 17rem);
 
   /* Espaço interno: bem grande em cima (6rem), para caber o degradê suave
      onde a foto "se dissolve" no verde. */
@@ -363,6 +385,7 @@ button:focus-visible {
    deixam a página com menos de 700 pixels de altura. */
 @media (max-height: 700px) and (orientation: portrait) {
   .capa-texto {
+    margin-top: calc(100svh - 13rem);  /* o texto aqui é menor, então sobe menos */
     padding-top: 3.5rem;  /* degradê mais curto */
     background: linear-gradient(to bottom, transparent 0, var(--verde-principal) 3.5rem);
   }
@@ -418,17 +441,67 @@ button:focus-visible {
    5. COMPONENTES
    ========================================================= */
 
-/* ----- Contagem regressiva ----- */
+/* ----- Contagem regressiva: o CARTÃO -----
+   Um cartão claro por cima do verde da capa. Todas as cores vêm das
+   variáveis do :root (nenhum código de cor solto aqui). */
+.contagem-cartao {
+  width: 100%;
+  max-width: 36rem;
+  margin: 1.5rem auto 0;   /* "auto" nos lados centraliza o cartão */
+  padding: 1.5rem 1rem;
+
+  background-color: var(--branco-perola);
+  /* Texto escuro DE PROPÓSITO: sem isto, tudo herdaria o branco da capa. */
+  color: var(--texto-escuro);
+  border: 1px solid var(--verde-claro);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+
+/* 1. Título pequeno em MAIÚSCULAS, com raminhos dos dois lados. */
+.contagem-chamada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;   /* letras bem espaçadas: o toque "convite" */
+  color: var(--verde-principal);
+}
+
+.ramo {
+  flex: none;      /* não deixa o flexbox espremer o desenho */
+  width: 1.5rem;
+  height: 0.75rem;
+}
+
+/* scaleX(-1) "espelha" o desenho na horizontal: o raminho da direita
+   fica virado para o lado oposto do da esquerda, sem precisar de outro SVG. */
+.ramo-espelhado {
+  transform: scaleX(-1);
+}
+
+/* Frase "X dias de história até o nosso Sim", em itálico. */
+.contagem-historia {
+  margin: 0;
+  font-family: var(--fonte-titulos);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--texto-suave);
+  font-variant-numeric: lining-nums;
+}
+
+/* 2. O relógio. GRID: divide o espaço em colunas.
+   repeat(4, 1fr) = 4 colunas de tamanhos iguais ("1fr" = uma fração do espaço). */
 .contagem {
-  /* GRID: divide o espaço em colunas.
-     repeat(4, 1fr) = 4 colunas de tamanhos iguais ("1fr" = uma fração do espaço). */
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;  /* espaço entre os quadradinhos */
-
-  width: 100%;
-  max-width: 26rem;
-  margin: 0 auto;  /* centraliza a grade dentro da caixa de texto */
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .contagem-item {
@@ -436,16 +509,10 @@ button:focus-visible {
   flex-direction: column;  /* número em cima, rótulo embaixo */
   padding: 0.75rem 0.25rem;
 
-  /* Quadradinhos brancos com borda verde-clara: se destacam sobre o
-     verde da capa, e os números verdes continuam bem legíveis. */
   background-color: var(--branco-puro);
-
-  /* Cor do texto escura DE PROPÓSITO: sem esta linha, os rótulos ("dias",
-     "horas"...) HERDARIAM o branco da caixa de texto da capa e ficariam
-     invisíveis (branco sobre branco). */
-  color: var(--texto-escuro);
   border: 1px solid var(--verde-claro);
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: var(--sombra);
 }
 
 .contagem-numero {
@@ -464,13 +531,276 @@ button:focus-visible {
 }
 
 .contagem-rotulo {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
 }
 
+/* Celulares estreitos (até 540 pixels): o relógio vira uma grade 2 × 2,
+   com números maiores. Quatro caixas lado a lado ficariam apertadas. */
+@media (max-width: 540px) {
+  .contagem {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .contagem-numero {
+    font-size: 2.25rem;
+  }
+}
+
+/* Mensagem do dia do casamento ("É hoje!"). */
 .contagem-fim {
+  margin: 1rem 0 0;
   font-family: var(--fonte-titulos);
   font-size: 1.5rem;
-  /* Sem "color": herda o branco da caixa de texto da capa. */
+  color: var(--verde-principal);
+}
+
+/* 3. Barra de progresso (o "termômetro"). */
+.progresso {
+  margin-top: 1.75rem;
+}
+
+/* O TRILHO: a barra inteira, vazia, em verde-claro. */
+.progresso-trilho {
+  height: 10px;
+  background-color: var(--verde-claro);
+  border-radius: 999px;  /* pontas totalmente redondas */
+}
+
+/* O PREENCHIMENTO: o script muda a largura (width) de 0% a 100%.
+   O degradê vai do verde (à esquerda) ao dourado (na ponta).
+   "90deg" = da esquerda para a direita. */
+.progresso-preenchimento {
+  position: relative;   /* para a bolinha (::after) se posicionar em relação a ele */
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--verde-principal), var(--dourado));
+  border-radius: inherit;  /* "herda" as pontas redondas do trilho */
+  transition: width 0.6s ease;
+}
+
+/* A BOLINHA na ponta do preenchimento, desenhada pelo CSS.
+   right: -9px a coloca centrada no fim da barra (ela tem 18px de largura).
+   top: 50% + translateY(-50%) é o truque clássico para centralizar na vertical. */
+.progresso-preenchimento::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+
+  background-color: var(--dourado);
+  border: 3px solid var(--branco-puro);
+  border-radius: 50%;  /* 50% de arredondamento transforma o quadrado em círculo */
+  box-shadow: 0 0 0 1px var(--verde-principal);  /* um contorno verde bem fino */
+}
+
+/* Os dois marcos: um na ponta esquerda, outro na direita.
+   space-between empurra cada um para um lado. */
+.progresso-marcos {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.progresso-marco {
+  margin: 0;
+  text-align: left;
+}
+
+.progresso-marco-fim {
+  text-align: right;
+}
+
+/* A data fica numa linha própria, abaixo do nome do marco. */
+.progresso-data {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O selo com a porcentagem, centralizado abaixo da barra. */
+.progresso-selo {
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.3rem 0.9rem;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--verde-principal);
+  background-color: var(--branco-puro);
+  border: 1px solid var(--verde-claro);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Curiosidade que muda a cada 5 segundos.
+   A transição de opacidade faz a frase "apagar" e "acender" suavemente:
+   o script coloca a classe "sumindo" (opacidade 0), troca o texto e a tira. */
+.curiosidade {
+  min-height: 3em;  /* reserva duas linhas: o cartão não "pula" quando a frase muda de tamanho */
+  margin: 1.25rem 0 0;
+  font-family: var(--fonte-titulos);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--texto-suave);
+  font-variant-numeric: lining-nums;
+  transition: opacity 0.4s ease;
+}
+
+.curiosidade.sumindo {
+  opacity: 0;
+}
+
+.curiosidade a {
+  color: var(--verde-principal);
+}
+
+/* 5. Os botões do cartão, lado a lado (e um embaixo do outro se não couberem).
+   Eles já têm formato de pílula (border-radius: 999px na classe .botao). */
+.contagem-acoes {
+  display: flex;
+  flex-wrap: wrap;   /* "wrap" = pode quebrar a linha */
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.contagem-acoes .botao {
+  padding: 0.7rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+/* Quem pediu "reduzir movimento" no aparelho: a barra e a frase mudam sem animação. */
+@media (prefers-reduced-motion: reduce) {
+  .progresso-preenchimento,
+  .curiosidade {
+    transition: none;
+  }
+}
+
+/* ----- Cápsula de recados (a caixa de diálogo <dialog>) ----- */
+.capsula {
+  /* min() escolhe o MENOR dos dois valores: 32rem no computador ou,
+     no celular, a largura da tela menos uma margem de 1rem de cada lado. */
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 2rem 1.5rem 1.5rem;
+
+  text-align: left;
+  color: var(--texto-escuro);
+  background-color: var(--branco-perola);
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+
+/* ::backdrop é o "fundo" que o navegador põe atrás da caixa aberta.
+   Escurecemos a página (60% do texto escuro) para a caixa se destacar. */
+.capsula::backdrop {
+  background-color: color-mix(in srgb, var(--texto-escuro) 60%, transparent);
+}
+
+/* O botão × no canto. A caixa <dialog> aberta já tem "position: fixed",
+   então o "absolute" do botão se posiciona em relação a ela. */
+.capsula-fechar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;    /* 44 pixels: tamanho mínimo confortável para o dedo */
+  height: 2.75rem;
+
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--verde-principal);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.capsula-titulo {
+  margin: 0 2rem 0.75rem 0;  /* espaço à direita para não encostar no × */
+  font-size: 1.75rem;
+}
+
+.capsula-explicacao {
+  margin: 0 0 0.5rem;
+  color: var(--texto-suave);
+}
+
+/* O formulário em coluna: rótulo, campo, rótulo, campo, botão. */
+.capsula-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo-rotulo {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Os campos de texto. "font: inherit" usa a fonte do site (por padrão,
+   campos de formulário usam outra fonte, menor). */
+.campo {
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  color: var(--texto-escuro);
+  background-color: var(--branco-puro);
+  border: 1px solid var(--texto-suave);
+  border-radius: 8px;
+}
+
+/* textarea: o convidado pode aumentar a altura, mas não a largura
+   (aumentar a largura criaria rolagem horizontal no celular). */
+textarea.campo {
+  resize: vertical;
+}
+
+/* Contorno visível ao chegar no campo pelo teclado ou toque. */
+.campo:focus-visible {
+  outline: 3px solid var(--verde-principal);
+  outline-offset: 1px;
+}
+
+.capsula-formulario .botao {
+  align-self: flex-start;  /* o botão não estica na largura toda */
+  margin-top: 1rem;
+}
+
+/* A lista de recados (modo "ler", depois do casamento). */
+.capsula-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;  /* tira as bolinhas da lista */
+}
+
+.capsula-lista li {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--branco-puro);
+  border-left: 3px solid var(--dourado);
+  border-radius: 8px;
+
+  /* pre-wrap respeita as quebras de linha que o convidado digitou. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;  /* palavras muito longas quebram em vez de vazar */
+}
+
+.capsula-recado-autor {
+  display: block;
+  font-weight: 600;
+  color: var(--verde-principal);
 }
 
 /* ----- Seção Cerimônia: DESTAQUE (foto da capela com o nome) -----
@@ -556,11 +886,9 @@ button:focus-visible {
   border-radius: 12px;
 
   /* SOMBRA suave, que faz o cartão "flutuar" sobre a página.
-     Os valores são: deslocamento horizontal (0), vertical (4px),
-     desfoque (16px) e a cor. rgba(31, 42, 34, 0.08) é o nosso
-     --texto-escuro (#1f2a22) escrito em números, com só 8% de opacidade:
-     a variável não permite mudar a transparência, por isso a cor é repetida aqui. */
-  box-shadow: 0 4px 16px rgba(31, 42, 34, 0.08);
+     Ela vem da variável --sombra (no :root), que usa color-mix() para
+     pegar o texto escuro com pouca opacidade, sem repetir o código da cor. */
+  box-shadow: var(--sombra);
 }
 
 /* ----- Detalhes (Endereço, Data, Horário) ----- */
@@ -840,11 +1168,14 @@ button:focus-visible {
      mas agora com só 45% da largura. */
   .capa-foto {
     width: 45%;
+    height: 100%;  /* no computador, a foto acompanha a altura toda da capa */
   }
 
   .capa-texto {
-    /* Margem esquerda de 45%: a caixa começa onde a foto termina. */
+    /* Margem esquerda de 45%: a caixa começa onde a foto termina.
+       margin-top: 0 desfaz o "empurrão" para baixo do celular. */
     margin-left: 45%;
+    margin-top: 0;
 
     /* Ocupa a altura toda da tela, como a foto. */
     min-height: 100vh;
@@ -863,7 +1194,6 @@ button:focus-visible {
   }
 
   .contagem {
-    max-width: 32rem;
     gap: 1rem;
   }
 

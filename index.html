@@ -183,32 +183,134 @@
           <p class="capa-data data-por-extenso">Sábado, 18 de setembro de 2027</p>
           <p class="capa-cidade">Anápolis, Goiás</p>
 
-          <!-- CONTAGEM REGRESSIVA
-               Os números começam com "--" e o script.js os atualiza a cada segundo.
-               role="timer" avisa aos leitores de tela que isto é um cronômetro.
-               Cada número fica num <span> com id próprio para o script achá-lo. -->
-          <div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para o casamento">
-            <div class="contagem-item">
-              <span class="contagem-numero" id="contagem-dias">--</span>
-              <span class="contagem-rotulo">dias</span>
-            </div>
-            <div class="contagem-item">
-              <span class="contagem-numero" id="contagem-horas">--</span>
-              <span class="contagem-rotulo">horas</span>
-            </div>
-            <div class="contagem-item">
-              <span class="contagem-numero" id="contagem-minutos">--</span>
-              <span class="contagem-rotulo">minutos</span>
-            </div>
-            <div class="contagem-item">
-              <span class="contagem-numero" id="contagem-segundos">--</span>
-              <span class="contagem-rotulo">segundos</span>
-            </div>
-          </div>
+          <!-- =============================================================
+               CONTAGEM REGRESSIVA (o "cartão")
+               Um cartão claro, por cima do verde da capa, com 5 partes:
+                 1. título com raminhos + frase "dias de história"
+                 2. relógio (dias, horas, minutos, segundos)
+                 3. barra de progresso do pedido até o casamento
+                 4. curiosidade que muda a cada 5 segundos
+                 5. botões (agenda e cápsula de recados)
+               O script.js controla tudo isto. Ele também troca os textos
+               no DIA do casamento e DEPOIS dele (veja a seção 2 do script).
+               ============================================================= -->
+          <div class="contagem-cartao" id="contagem-cartao">
 
-          <!-- Mensagem para quando a data chegar. O atributo "hidden" a esconde;
-               o script.js a mostra no dia. -->
-          <p class="contagem-fim" id="contagem-fim" hidden>Chegou o grande dia!</p>
+            <!-- 1. TÍTULO PEQUENO ("eyebrow", sobrancelha em inglês: um texto
+                 curto que fica ACIMA de algo, como uma sobrancelha acima do olho).
+                 Os raminhos são desenhos SVG com stroke="currentColor": pegam
+                 a cor do texto. aria-hidden="true" porque são só enfeite.
+                 O <span id="contagem-titulo"> guarda o texto, que o script troca
+                 para "Casados há" depois do casamento. -->
+            <p class="contagem-chamada">
+              <svg class="ramo" viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+                <path d="M2 6h20M8 6c1-3 4-4 6-4M8 6c1 3 4 4 6 4M15 6c1-2 3-3 5-3M15 6c1 2 3 3 5 3"
+                      fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <span id="contagem-titulo">Nossa contagem regressiva</span>
+              <!-- O mesmo raminho, espelhado pelo CSS (classe "ramo-espelhado"). -->
+              <svg class="ramo ramo-espelhado" viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+                <path d="M2 6h20M8 6c1-3 4-4 6-4M8 6c1 3 4 4 6 4M15 6c1-2 3-3 5-3M15 6c1 2 3 3 5 3"
+                      fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </p>
+
+            <!-- Frase "X dias de história até o nosso Sim".
+                 Começa escondida (hidden): só aparece quando a data de início
+                 do namoro for preenchida nas CONFIGURAÇÕES do script.js. -->
+            <p class="contagem-historia" id="contagem-historia" hidden></p>
+
+            <!-- 2. O RELÓGIO
+                 role="timer" avisa aos leitores de tela que isto é um cronômetro.
+                 (Ele NÃO anuncia cada segundo: seria um falatório sem fim.)
+                 Os ids dos números são os mesmos da versão anterior. -->
+            <div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para o casamento">
+              <div class="contagem-item">
+                <span class="contagem-numero" id="contagem-dias">--</span>
+                <span class="contagem-rotulo">dias</span>
+              </div>
+              <div class="contagem-item">
+                <span class="contagem-numero" id="contagem-horas">--</span>
+                <span class="contagem-rotulo">horas</span>
+              </div>
+              <div class="contagem-item">
+                <span class="contagem-numero" id="contagem-minutos">--</span>
+                <span class="contagem-rotulo">minutos</span>
+              </div>
+              <div class="contagem-item">
+                <span class="contagem-numero" id="contagem-segundos">--</span>
+                <span class="contagem-rotulo">segundos</span>
+              </div>
+            </div>
+
+            <!-- Mensagem do DIA do casamento. Fica escondida até lá. -->
+            <p class="contagem-fim" id="contagem-fim" hidden>
+              É hoje! Chegou o grande dia <span aria-hidden="true">🎉</span>
+            </p>
+
+            <!-- 3. BARRA DE PROGRESSO (o "termômetro")
+                 Vai de 0% (dia do pedido) a 100% (dia do casamento).
+                 Também começa escondida: depende da data do pedido.
+                 role="progressbar" + aria-valuenow dizem ao leitor de tela
+                 "barra de progresso, 37%". O script atualiza o número. -->
+            <div class="progresso" id="progresso" hidden>
+              <div class="progresso-trilho" id="progresso-trilho" role="progressbar"
+                   aria-label="Caminho do pedido até o casamento"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <!-- A parte preenchida. O script muda a LARGURA dela (de 0% a 100%).
+                     A bolinha na ponta é desenhada pelo CSS (::after). -->
+                <div class="progresso-preenchimento" id="progresso-preenchimento"></div>
+              </div>
+
+              <!-- Os dois marcos, um em cada ponta. -->
+              <div class="progresso-marcos">
+                <p class="progresso-marco">
+                  <span aria-hidden="true">💍</span> O Pedido
+                  <span class="progresso-data" id="progresso-data-pedido"></span>
+                </p>
+                <p class="progresso-marco progresso-marco-fim">
+                  <span aria-hidden="true">🥂</span> O Grande Dia
+                  <span class="progresso-data" id="progresso-data-casamento"></span>
+                </p>
+              </div>
+
+              <!-- O selo com a porcentagem: "37,4% do caminho até o altar". -->
+              <p class="progresso-selo" id="progresso-selo"></p>
+            </div>
+
+            <!-- 4. CURIOSIDADE: o script troca a frase a cada 5 segundos.
+                 O texto abaixo aparece se o JavaScript não funcionar.
+                 O link leva à seção de confirmação de presença (#presenca). -->
+            <p class="curiosidade" id="curiosidade">
+              ✦ Não esqueça de <a href="#presenca">confirmar sua presença</a>
+            </p>
+
+            <!-- 5. BOTÕES
+                 Antes do casamento: "Salvar na agenda" e "Deixar recado".
+                 No dia: os dois de rota (Maps e Waze), hoje escondidos.
+                 Depois: "Ler recados da cápsula" (o mesmo botão da cápsula,
+                 com outro texto). O script decide quais aparecem. -->
+            <div class="contagem-acoes">
+              <button class="botao" id="botao-agenda" type="button">
+                <span aria-hidden="true">📅</span> Salvar na agenda
+              </button>
+
+              <!-- Começa DESATIVADO ("Em breve"): o recado é enviado pelo
+                   WhatsApp, e o número ainda não foi preenchido. -->
+              <button class="botao botao-contorno" id="botao-capsula" type="button" disabled>
+                <span aria-hidden="true">💌</span> Recados: em breve
+              </button>
+
+              <a class="botao" id="botao-rota-maps" target="_blank" rel="noopener" hidden>
+                <span aria-hidden="true">📍</span> Rota no Google Maps
+              </a>
+              <a class="botao botao-contorno" id="botao-rota-waze" target="_blank" rel="noopener" hidden>
+                <span aria-hidden="true">🚗</span> Rota no Waze
+              </a>
+            </div>
+
+          </div>
+          <!-- fim do cartão da contagem -->
 
         </div>
         <!-- fim da caixa "capa-texto" -->
@@ -479,6 +581,60 @@
       <p class="rodape-nomes">Ana Laura &amp; Gabriel</p>
       <p>2027</p>
     </footer>
+
+    <!-- =====================================================================
+         CÁPSULA DE RECADOS (caixa de diálogo)
+         <dialog> é uma caixa que o PRÓPRIO navegador sabe abrir por cima da
+         página: escurece o fundo, a tecla Esc fecha e o foco do teclado fica
+         preso lá dentro. Ela começa fechada; o script.js a abre com showModal().
+         Fica aqui no fim do <body> porque não pertence a nenhuma seção.
+         aria-labelledby liga a caixa ao seu título, para o leitor de tela
+         anunciar "Cápsula de recados" ao abrir.
+         ===================================================================== -->
+    <dialog class="capsula" id="capsula" aria-labelledby="titulo-capsula">
+
+      <!-- Botão de fechar (×). aria-label dá um nome falado ao botão,
+           já que o "×" sozinho não diz nada a quem não enxerga. -->
+      <button class="capsula-fechar" id="capsula-fechar" type="button" aria-label="Fechar">×</button>
+
+      <h2 class="capsula-titulo" id="titulo-capsula">
+        <span aria-hidden="true">💌</span> Cápsula de recados
+      </h2>
+
+      <!-- MODO "ESCREVER" (antes do casamento): o formulário.
+           <label for="..."> liga o texto ao campo com o mesmo id: clicar no
+           texto põe o cursor no campo, e o leitor de tela lê o nome do campo.
+           "required" impede o envio com o campo vazio.
+           "maxlength" limita o tamanho do recado.
+           "autofocus" põe o cursor no campo do nome assim que a caixa abre. -->
+      <form class="capsula-formulario" id="capsula-formulario">
+        <p class="capsula-explicacao">
+          Escreva um recado para os noivos. Ele fica <strong>lacrado</strong>
+          até o dia do casamento e será enviado pelo WhatsApp.
+        </p>
+
+        <label class="campo-rotulo" for="capsula-nome">Seu nome</label>
+        <input class="campo" id="capsula-nome" name="nome" type="text"
+               autocomplete="name" maxlength="80" required autofocus>
+
+        <label class="campo-rotulo" for="capsula-mensagem">Sua mensagem</label>
+        <textarea class="campo" id="capsula-mensagem" name="mensagem"
+                  rows="5" maxlength="1000" required></textarea>
+
+        <button class="botao" type="submit">Lacrar e enviar</button>
+      </form>
+
+      <!-- MODO "LER" (depois do casamento): a lista de recados que foram
+           enviados DESTE aparelho. O script preenche a lista <ul>. -->
+      <div class="capsula-leitura" id="capsula-leitura" hidden>
+        <p class="capsula-explicacao">Recados enviados deste aparelho:</p>
+        <ul class="capsula-lista" id="capsula-lista"></ul>
+      </div>
+
+      <!-- Mensagens de retorno ("Recado lacrado!").
+           role="status" faz o leitor de tela anunciar quando o texto muda. -->
+      <p class="aviso" id="capsula-aviso" role="status"></p>
+    </dialog>
 
   </body>
 </html>

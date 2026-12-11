@@ -11,12 +11,13 @@
 
    Organização deste arquivo:
      ⚙️ CONFIGURAÇÕES  ← o único lugar que você precisa editar no dia a dia
-     1. Data e nome da capela
-     2. Contagem regressiva
+     1. Data, capela, mapas e WhatsApp (dados usados em vários lugares)
+     2. Contagem regressiva (o cartão completo, com as 3 fases)
      3. Menu do celular
      4. Botão do WhatsApp
      5. Botão de copiar o Pix
      6. Animação de "surgir" ao rolar a página
+     7. Cápsula de recados (a caixa de diálogo)
    ========================================================= */
 
 
@@ -55,6 +56,44 @@ const CONFIG = {
   // Eles alimentam o botão do Google Maps, o botão do Waze e o mapa da página.
   latitudeCapela: -16.3317996,
   longitudeCapela: -48.9717484,
+};
+
+/* ---------------------------------------------------------
+   ⚙️ CONFIGURAÇÕES DA CONTAGEM REGRESSIVA
+   Os nomes ficaram em inglês, como foi pedido para este bloco.
+   O que já existe acima é REAPROVEITADO (data, capela, endereço):
+   assim, cada informação é escrita num lugar só.
+   --------------------------------------------------------- */
+const COUNTDOWN_CONFIG = {
+  // A data do casamento vem das CONFIGURAÇÕES acima (não repita aqui).
+  weddingDate: CONFIG.dataCasamento,
+
+  // Início do namoro, no MESMO formato da data do casamento, com o fuso
+  // "-03:00" no fim. Exemplo: "2019-03-10T00:00:00-03:00".
+  // VAZIO = a frase "X dias de história" fica escondida.
+  relationshipStartDate: "",
+
+  // Dia do pedido de casamento (o 0% da barra de progresso). Mesmo formato.
+  // VAZIO = a barra de progresso fica escondida.
+  engagementDate: "",
+
+  // Textos do evento que vai para a agenda do convidado (arquivo .ics).
+  eventTitle: "Casamento de Ana Laura & Gabriel",
+
+  // [ ... ].filter(Boolean) joga fora os itens vazios da lista, e
+  // .join(", ") junta o resto com vírgulas. Se o endereço estiver vazio,
+  // fica só "Capela Santa Rita de Cássia, Anápolis, Goiás".
+  eventLocation: [CONFIG.nomeCapela, CONFIG.enderecoCapela.trim(), "Anápolis, Goiás"]
+    .filter(Boolean)
+    .join(", "),
+
+  eventDescription:
+    "Cerimônia na " + CONFIG.nomeCapela + ". " +
+    "Mais informações no site: https://gabrielvitorsd.github.io/casamento/",
+
+  // Por quantas horas, depois do início, o site mostra "É hoje!".
+  // Só vale quando o horário estiver definido; sem horário, vale o dia todo.
+  eventDurationHours: 10,
 };
 
 
@@ -121,13 +160,16 @@ if (enderecoCapela !== "") {
 // que os três serviços abaixo entendem.
 const coordenadas = CONFIG.latitudeCapela + "," + CONFIG.longitudeCapela;
 
-// Botão do Google Maps: abre o ponto exato da capela.
-document.getElementById("botao-mapa").href =
-  "https://www.google.com/maps/search/?api=1&query=" + coordenadas;
+// Links do Google Maps e do Waze. Ficam em constantes porque são usados
+// em DOIS lugares: nos botões da seção Cerimônia e nos botões de rota
+// que a contagem mostra no dia do casamento.
+// Google Maps: abre o ponto exato da capela.
+const linkGoogleMaps = "https://www.google.com/maps/search/?api=1&query=" + coordenadas;
+// Waze: "ll" recebe as coordenadas e "navigate=yes" já abre a rota.
+const linkWaze = "https://waze.com/ul?ll=" + coordenadas + "&navigate=yes";
 
-// Botão do Waze: "ll" recebe as coordenadas e "navigate=yes" já abre a rota.
-document.getElementById("botao-waze").href =
-  "https://waze.com/ul?ll=" + coordenadas + "&navigate=yes";
+document.getElementById("botao-mapa").href = linkGoogleMaps;
+document.getElementById("botao-waze").href = linkWaze;
 
 // Mapa dentro da página (o <iframe>). "z=16" é o zoom.
 const mapa = document.getElementById("mapa-capela");
@@ -143,20 +185,25 @@ if (mapa.src !== enderecoDoMapa) {
 // O título do mapa (lido pelos leitores de tela) também usa o nome das CONFIGURAÇÕES.
 mapa.title = "Mapa com a localização da " + CONFIG.nomeCapela;
 
+// Número do WhatsApp com só os números: tira espaços, traços, parênteses, "+".
+// O /\D/g é uma "expressão regular", um padrão de busca:
+// \D = "qualquer coisa que NÃO seja dígito"; g = "todas as ocorrências".
+// Ou seja: "troque tudo que não é número por nada".
+// Fica aqui em cima porque é usado em dois lugares: na confirmação de
+// presença (seção 4) e na cápsula de recados (seção 7).
+const numeroWhatsapp = CONFIG.whatsapp.replace(/\D/g, "");
+
 
 /* =========================================================
-   2. CONTAGEM REGRESSIVA
-   A ideia: a cada segundo, calculamos quanto tempo falta
-   (data do casamento - agora) e mostramos em dias, horas,
-   minutos e segundos.
+   2. CONTAGEM REGRESSIVA (o cartão completo)
+   O cartão passa por 3 FASES:
+     "antes"   → contagem regressiva, barra, curiosidades, agenda e recados
+     "durante" → "É hoje!" e botões de rota (Maps e Waze)
+     "depois"  → contador PROGRESSIVO ("Casados há") e "Ler recados"
+   A cada segundo, descobrimos a fase. Quando ela MUDA, trocamos
+   títulos e botões uma vez só (aplicarFase). Nos outros segundos,
+   só atualizamos os números, o que é bem mais leve.
    ========================================================= */
-
-// Guardamos os elementos numa constante para não precisar procurá-los
-// de novo a cada segundo (isso economiza trabalho do navegador).
-const elementoDias = document.getElementById("contagem-dias");
-const elementoHoras = document.getElementById("contagem-horas");
-const elementoMinutos = document.getElementById("contagem-minutos");
-const elementoSegundos = document.getElementById("contagem-segundos");
 
 // Quantos milissegundos tem cada unidade de tempo.
 // (O JavaScript mede o tempo em milissegundos: 1 segundo = 1000 ms.)
@@ -165,6 +212,34 @@ const UM_MINUTO = 60 * UM_SEGUNDO;
 const UMA_HORA = 60 * UM_MINUTO;
 const UM_DIA = 24 * UMA_HORA;
 
+// Guardamos os elementos em constantes para não procurá-los de novo
+// a cada segundo (isso economiza trabalho do navegador).
+const elementoDias = document.getElementById("contagem-dias");
+const elementoHoras = document.getElementById("contagem-horas");
+const elementoMinutos = document.getElementById("contagem-minutos");
+const elementoSegundos = document.getElementById("contagem-segundos");
+const relogio = document.getElementById("contagem");
+const tituloContagem = document.getElementById("contagem-titulo");
+const mensagemDoDia = document.getElementById("contagem-fim");
+const fraseHistoria = document.getElementById("contagem-historia");
+const blocoProgresso = document.getElementById("progresso");
+const trilhoProgresso = document.getElementById("progresso-trilho");
+const preenchimentoProgresso = document.getElementById("progresso-preenchimento");
+const seloProgresso = document.getElementById("progresso-selo");
+const curiosidade = document.getElementById("curiosidade");
+const botaoAgenda = document.getElementById("botao-agenda");
+const botaoCapsula = document.getElementById("botao-capsula");
+const botaoRotaMaps = document.getElementById("botao-rota-maps");
+const botaoRotaWaze = document.getElementById("botao-rota-waze");
+const capsula = document.getElementById("capsula");
+
+// Os botões de rota usam os MESMOS links da seção Cerimônia (seção 1).
+botaoRotaMaps.href = linkGoogleMaps;
+botaoRotaWaze.href = linkWaze;
+
+
+/* ----- Funções pequenas de ajuda ----- */
+
 // Coloca um zero à esquerda nos números menores que 10: 7 vira "07".
 // String(numero) transforma o número em texto; padStart(2, "0") completa
 // com "0" na frente até o texto ter 2 caracteres.
@@ -172,48 +247,397 @@ function doisDigitos(numero) {
   return String(numero).padStart(2, "0");
 }
 
-// A função que calcula e mostra o tempo restante.
-function atualizarContagem() {
-  // Date.now() = o momento atual, em milissegundos.
-  const faltam = dataCasamento.getTime() - Date.now();
-
-  // Se o tempo acabou (chegou o dia), esconde a contagem,
-  // mostra a mensagem e para o temporizador.
-  if (faltam <= 0) {
-    document.getElementById("contagem").hidden = true;
-    document.getElementById("contagem-fim").hidden = false;
-    clearInterval(temporizador);  // clearInterval PARA o setInterval
-    return;  // "return" encerra a função aqui
-  }
-
-  // Math.floor arredonda PARA BAIXO (2,9 dias = 2 dias completos).
-  // O "%" é o RESTO da divisão. Exemplo: 50 horas % 24 = 2,
-  // porque 50 horas são 2 dias e sobram 2 horas.
-  // Os dias já foram contados à parte, então só queremos as horas que sobram.
-  const dias = Math.floor(faltam / UM_DIA);
-  const horas = Math.floor(faltam / UMA_HORA) % 24;
-  const minutos = Math.floor(faltam / UM_MINUTO) % 60;
-  const segundos = Math.floor(faltam / UM_SEGUNDO) % 60;
-
-  elementoDias.textContent = dias;
-  elementoHoras.textContent = doisDigitos(horas);
-  elementoMinutos.textContent = doisDigitos(minutos);
-  elementoSegundos.textContent = doisDigitos(segundos);
+// Escreve número + palavra no singular ou plural: "1 dia", "2 dias".
+// toLocaleString("pt-BR") põe o ponto do milhar: 1234 vira "1.234".
+// O "?" é um "se" curto: condição ? valor-se-sim : valor-se-não.
+function plural(numero, singular, plural) {
+  return numero.toLocaleString("pt-BR") + " " + (numero === 1 ? singular : plural);
 }
 
-// Só ligamos a contagem se a data for válida.
-// "let" (e não "const") porque o valor pode mudar dentro do if.
-let temporizador;
+// Lê uma data das CONFIGURAÇÕES. Devolve a data, ou null ("nada")
+// se o campo estiver vazio ou escrito errado.
+function lerData(texto) {
+  if (texto.trim() === "") {
+    return null;
+  }
+  const data = new Date(texto);
+  if (isNaN(data.getTime())) {
+    console.warn("Data em formato inválido nas CONFIGURAÇÕES:", texto);
+    return null;
+  }
+  return data;
+}
+
+// Data curta no fuso de Brasília: "18/09/2027".
+function dataCurta(data) {
+  return data.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
+// Troca o conteúdo de um botão por "emoji + texto". O emoji vai num
+// <span aria-hidden="true">, para o leitor de tela ler só o texto.
+function textoDoBotao(botao, emoji, texto) {
+  const spanEmoji = document.createElement("span");
+  spanEmoji.setAttribute("aria-hidden", "true");
+  spanEmoji.textContent = emoji;
+  // replaceChildren apaga o que havia dentro e coloca os novos itens.
+  botao.replaceChildren(spanEmoji, " " + texto);
+}
+
+// Divide um tempo em milissegundos em dias, horas, minutos e segundos.
+// Math.floor arredonda PARA BAIXO (2,9 dias = 2 dias completos).
+// O "%" é o RESTO da divisão. Exemplo: 50 horas % 24 = 2,
+// porque 50 horas são 2 dias e sobram 2 horas.
+function dividirTempo(ms) {
+  return {
+    dias: Math.floor(ms / UM_DIA),
+    horas: Math.floor(ms / UMA_HORA) % 24,
+    minutos: Math.floor(ms / UM_MINUTO) % 60,
+    segundos: Math.floor(ms / UM_SEGUNDO) % 60,
+  };
+}
+
+// Escreve o tempo nas 4 caixas do relógio.
+function mostrarRelogio(ms) {
+  const tempo = dividirTempo(ms);
+  elementoDias.textContent = doisDigitos(tempo.dias);
+  elementoHoras.textContent = doisDigitos(tempo.horas);
+  elementoMinutos.textContent = doisDigitos(tempo.minutos);
+  elementoSegundos.textContent = doisDigitos(tempo.segundos);
+}
+
+
+/* ----- As datas importantes ----- */
+
+const inicioNamoro = lerData(COUNTDOWN_CONFIG.relationshipStartDate);
+const dataPedido = lerData(COUNTDOWN_CONFIG.engagementDate);
+
+// O horário já foi definido? Enquanto a data estiver com "T00:00:00"
+// (meia-noite), consideramos que NÃO: o casamento vale como "dia inteiro".
+// includes() pergunta se um texto contém outro.
+const horarioDefinido = !COUNTDOWN_CONFIG.weddingDate.includes("T00:00:00");
+
+// Até quando dura a fase "durante":
+// - com horário: início + 10 horas (eventDurationHours);
+// - sem horário: o dia inteiro (da meia-noite até a meia-noite seguinte).
+const duracaoEvento = horarioDefinido
+  ? COUNTDOWN_CONFIG.eventDurationHours * UMA_HORA
+  : UM_DIA;
+const fimEvento = new Date(dataCasamento.getTime() + duracaoEvento);
+
+// Em que fase estamos? "agora" é um momento em milissegundos.
+function descobrirFase(agora) {
+  if (agora < dataCasamento.getTime()) {
+    return "antes";
+  }
+  if (agora < fimEvento.getTime()) {
+    return "durante";
+  }
+  return "depois";
+}
+
+
+/* ----- Frase "X dias de história" ----- */
+
+function atualizarHistoria(agora) {
+  if (!inicioNamoro) {
+    return;  // sem data de início, a frase continua escondida
+  }
+  // Math.min pega o MENOR valor: depois do casamento, a conta para no dia do "Sim".
+  const fim = Math.min(agora, dataCasamento.getTime());
+  const dias = Math.max(0, Math.floor((fim - inicioNamoro.getTime()) / UM_DIA));
+  fraseHistoria.textContent = plural(dias, "dia", "dias") + " de história até o nosso “Sim”";
+  fraseHistoria.hidden = false;
+}
+
+
+/* ----- Barra de progresso: do pedido (0%) ao casamento (100%) ----- */
+
+// A barra só faz sentido se o pedido vier ANTES do casamento.
+const temProgresso = dataPedido !== null && dataPedido < dataCasamento;
+
+if (temProgresso) {
+  // As datas dos marcos não mudam: escrevemos uma vez só.
+  document.getElementById("progresso-data-pedido").textContent = dataCurta(dataPedido);
+  document.getElementById("progresso-data-casamento").textContent = dataCurta(dataCasamento);
+  blocoProgresso.hidden = false;
+}
+
+function atualizarProgresso(agora) {
+  if (!temProgresso) {
+    return;
+  }
+  const total = dataCasamento.getTime() - dataPedido.getTime();
+  const andado = agora - dataPedido.getTime();
+
+  // Porcentagem andada, "presa" entre 0 e 100 (Math.max e Math.min fazem isso).
+  const porcentagem = Math.min(100, Math.max(0, (andado / total) * 100));
+
+  // Formato brasileiro, com UMA casa decimal e vírgula: 37.42 vira "37,4".
+  const textoPorcentagem = porcentagem.toLocaleString("pt-BR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
+  preenchimentoProgresso.style.width = porcentagem + "%";
+  seloProgresso.textContent = textoPorcentagem + "% do caminho até o altar";
+
+  // Informações para o leitor de tela: o número e uma frase completa.
+  trilhoProgresso.setAttribute("aria-valuenow", porcentagem.toFixed(1));
+  trilhoProgresso.setAttribute("aria-valuetext", seloProgresso.textContent);
+}
+
+
+/* ----- As fases ----- */
+
+// "let" porque muda: guarda a fase atual, para saber quando ela TROCA.
+let faseAtual = null;
+
+// Modo da cápsula: "escrever" (antes) ou "ler" (depois). A seção 7 usa.
+let modoCapsula = "escrever";
+
+// Troca títulos e botões conforme a fase. Roda só quando a fase muda.
+function aplicarFase(fase) {
+  // Relógio: some no dia (dá lugar ao "É hoje!").
+  relogio.hidden = fase === "durante";
+  mensagemDoDia.hidden = fase !== "durante";
+
+  // Curiosidades: só antes do casamento.
+  curiosidade.hidden = fase !== "antes";
+
+  // Botões: agenda só antes; rotas só no dia; cápsula antes e depois.
+  botaoAgenda.hidden = fase !== "antes";
+  botaoRotaMaps.hidden = fase !== "durante";
+  botaoRotaWaze.hidden = fase !== "durante";
+  botaoCapsula.hidden = fase === "durante";
+
+  // A caixa <dialog> funciona neste navegador? (Os muito antigos não a conhecem.)
+  const dialogoFunciona = typeof capsula.showModal === "function";
+
+  if (fase === "antes") {
+    tituloContagem.textContent = "Nossa contagem regressiva";
+    relogio.setAttribute("aria-label", "Contagem regressiva para o casamento");
+    modoCapsula = "escrever";
+    // O recado é enviado pelo WhatsApp: sem número, o botão fica "Em breve"
+    // (como já está escrito no HTML).
+    if (numeroWhatsapp !== "" && dialogoFunciona) {
+      textoDoBotao(botaoCapsula, "💌", "Deixar recado na cápsula");
+      botaoCapsula.disabled = false;
+    }
+  } else if (fase === "durante") {
+    tituloContagem.textContent = "O grande dia";
+  } else {
+    // "depois": o contador passa a contar PARA FRENTE.
+    tituloContagem.textContent = "Casados há";
+    relogio.setAttribute("aria-label", "Tempo de casados");
+    modoCapsula = "ler";
+    if (dialogoFunciona) {
+      textoDoBotao(botaoCapsula, "💌", "Ler recados da cápsula");
+      botaoCapsula.disabled = false;
+    }
+  }
+}
+
+// A função que roda a cada segundo.
+function atualizarContagem() {
+  const agora = Date.now();  // o momento atual, em milissegundos
+  const fase = descobrirFase(agora);
+
+  if (fase !== faseAtual) {
+    aplicarFase(fase);
+    faseAtual = fase;
+  }
+
+  if (fase === "antes") {
+    mostrarRelogio(dataCasamento.getTime() - agora);   // quanto FALTA
+  } else if (fase === "depois") {
+    mostrarRelogio(agora - dataCasamento.getTime());   // quanto já PASSOU
+  }
+
+  atualizarHistoria(agora);
+  atualizarProgresso(agora);
+}
+
+// Só ligamos a contagem se a data do casamento for válida.
 if (dataValida) {
   // setInterval executa atualizarContagem a cada 1000 ms (1 segundo).
-  // Ele devolve um "número de identificação", que guardamos para poder
-  // parar o temporizador depois (com clearInterval).
-  temporizador = setInterval(atualizarContagem, UM_SEGUNDO);
+  // O temporizador nunca para: depois do casamento, ele vira o "Casados há".
+  setInterval(atualizarContagem, UM_SEGUNDO);
 
   // Chamamos uma vez já, sem esperar o 1º segundo. Assim os números
   // aparecem na hora, em vez de mostrar "--" por um instante.
   atualizarContagem();
 }
+
+
+/* ----- Curiosidades: uma frase nova a cada 5 segundos ----- */
+
+// Monta a lista de frases com os números de HOJE. Cada frase é uma lista
+// de "pedaços": texto comum ou um link ({ texto, link }).
+function montarCuriosidades() {
+  const diasRestantes = Math.floor((dataCasamento.getTime() - Date.now()) / UM_DIA);
+  const finsDeSemana = Math.floor(diasRestantes / 7);
+  const frases = [];
+
+  // Só usamos as frases com números que façam sentido (pelo menos 1).
+  if (finsDeSemana >= 1) {
+    frases.push(["✦ Equivalente a apenas " +
+      plural(finsDeSemana, "fim de semana", "fins de semana") + " até a festa"]);
+  }
+  if (diasRestantes >= 1) {
+    frases.push(["✦ Faltam " +
+      plural(diasRestantes, "café da manhã", "cafés da manhã") +
+      " juntos antes das alianças"]);
+  }
+  frases.push(["✦ Não esqueça de ", { texto: "confirmar sua presença", link: "#presenca" }]);
+  return frases;
+}
+
+// Escreve uma frase (seus pedaços) dentro do parágrafo da curiosidade.
+function escreverFrase(pedacos) {
+  const itens = pedacos.map(function (pedaco) {
+    if (typeof pedaco === "string") {
+      return pedaco;  // texto comum
+    }
+    const link = document.createElement("a");
+    link.href = pedaco.link;
+    link.textContent = pedaco.texto;
+    return link;
+  });
+  curiosidade.replaceChildren(...itens);  // "..." espalha a lista em itens soltos
+}
+
+let indiceFrase = 0;
+let curiosidadePausada = false;
+
+// Pausa enquanto o mouse está em cima ou o foco do teclado está no link.
+// Textos que mudam sozinhos atrapalham quem lê devagar ou quer clicar no link.
+curiosidade.addEventListener("mouseenter", function () { curiosidadePausada = true; });
+curiosidade.addEventListener("mouseleave", function () { curiosidadePausada = false; });
+curiosidade.addEventListener("focusin", function () { curiosidadePausada = true; });
+curiosidade.addEventListener("focusout", function () { curiosidadePausada = false; });
+
+function trocarCuriosidade() {
+  if (faseAtual !== "antes" || curiosidadePausada) {
+    return;
+  }
+  const frases = montarCuriosidades();
+  indiceFrase = (indiceFrase + 1) % frases.length;  // volta ao 0 depois da última
+
+  // 1) apaga a frase (o CSS anima a opacidade até 0 em 0,4 s)...
+  curiosidade.classList.add("sumindo");
+  // 2) ...espera 0,4 s, troca o texto e acende de novo.
+  setTimeout(function () {
+    escreverFrase(frases[indiceFrase]);
+    curiosidade.classList.remove("sumindo");
+  }, 400);
+}
+
+if (dataValida) {
+  escreverFrase(montarCuriosidades()[0]);  // primeira frase, já na abertura
+  setInterval(trocarCuriosidade, 5 * UM_SEGUNDO);
+}
+
+
+/* ----- Botão "Salvar na agenda": cria um arquivo .ics -----
+   .ics é o formato de convite de calendário que Google Agenda,
+   Apple Calendário e Outlook entendem. É só um texto com regras. */
+
+// Data e hora no formato do .ics, em UTC (o "Z" no fim):
+// "2027-09-18T19:30:00.000Z" vira "20270918T193000Z".
+function formatoICS(data) {
+  return data.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+// Só a data (para eventos de dia inteiro), no fuso de Brasília: "20270918".
+// O formato "en-CA" escreve datas como "2027-09-18"; depois tiramos os traços.
+function formatoICSDia(data) {
+  return data.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }).replace(/-/g, "");
+}
+
+// No .ics, vírgula, ponto e vírgula, barra invertida e quebra de linha
+// têm significado especial; por isso recebem uma "\" na frente.
+function escaparICS(texto) {
+  return texto
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\;")
+    .replace(/,/g, "\\,")
+    .replace(/\n/g, "\\n");
+}
+
+// Regra do .ics: cada linha pode ter no máximo 75 bytes. As mais longas
+// são "dobradas": continuam na linha de baixo, começando com um espaço.
+// TextEncoder conta os BYTES (letras com acento ocupam 2).
+function dobrarLinha(linha) {
+  const contador = new TextEncoder();
+  const partes = [];
+  let atual = "";
+  for (const letra of linha) {
+    if (contador.encode(atual + letra).length > 74) {
+      partes.push(atual);
+      atual = " " + letra;
+    } else {
+      atual += letra;
+    }
+  }
+  partes.push(atual);
+  return partes.join("\r\n");
+}
+
+function criarICS() {
+  // Com horário: início e fim exatos. Sem horário: evento de dia inteiro.
+  const linhasData = horarioDefinido
+    ? [
+        "DTSTART:" + formatoICS(dataCasamento),
+        "DTEND:" + formatoICS(fimEvento),
+      ]
+    : [
+        "DTSTART;VALUE=DATE:" + formatoICSDia(dataCasamento),
+        "DTEND;VALUE=DATE:" + formatoICSDia(fimEvento),
+      ];
+
+  const linhas = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Ana Laura e Gabriel//Site do casamento//PT",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    // UID: identidade fixa do evento. Se o convidado baixar de novo,
+    // a agenda ATUALIZA o evento em vez de criar outro repetido.
+    "UID:casamento-ana-laura-gabriel@gabrielvitorsd.github.io",
+    "DTSTAMP:" + formatoICS(new Date()),
+    ...linhasData,
+    "SUMMARY:" + escaparICS(COUNTDOWN_CONFIG.eventTitle),
+    "LOCATION:" + escaparICS(COUNTDOWN_CONFIG.eventLocation),
+    "DESCRIPTION:" + escaparICS(COUNTDOWN_CONFIG.eventDescription),
+    "GEO:" + CONFIG.latitudeCapela + ";" + CONFIG.longitudeCapela,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+
+  // O .ics exige "\r\n" (o "Enter" do Windows) entre as linhas.
+  return linhas.map(dobrarLinha).join("\r\n") + "\r\n";
+}
+
+botaoAgenda.addEventListener("click", function () {
+  // Blob = um "arquivo" criado na memória do navegador, a partir de um texto.
+  const arquivo = new Blob([criarICS()], { type: "text/calendar;charset=utf-8" });
+
+  // createObjectURL dá um endereço temporário para esse arquivo.
+  const endereco = URL.createObjectURL(arquivo);
+
+  // Truque para baixar: criamos um link invisível com "download"
+  // (o nome do arquivo), clicamos nele pelo código e o removemos.
+  const link = document.createElement("a");
+  link.href = endereco;
+  link.download = "casamento-ana-laura-e-gabriel.ics";
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  // Libera a memória do arquivo um pouco depois do download começar.
+  setTimeout(function () { URL.revokeObjectURL(endereco); }, 1000);
+});
 
 
 /* =========================================================
@@ -251,12 +675,7 @@ listaMenu.querySelectorAll("a").forEach(function (link) {
    Só o ativamos se houver um número nas CONFIGURAÇÕES.
    ========================================================= */
 
-// Deixa só os números: tira espaços, traços, parênteses, "+".
-// O /\D/g é uma "expressão regular", um padrão de busca:
-// \D = "qualquer coisa que NÃO seja dígito"; g = "todas as ocorrências".
-// Ou seja: "troque tudo que não é número por nada".
-const numeroWhatsapp = CONFIG.whatsapp.replace(/\D/g, "");
-
+// numeroWhatsapp foi preparado na seção 1 (só os dígitos).
 if (numeroWhatsapp !== "") {  // "!==" significa "é diferente de"
   // A mensagem que já aparece escrita no WhatsApp do convidado.
   // "\n" = quebra de linha.
@@ -413,3 +832,134 @@ if (podeAnimar) {
     vigia.observe(bloco);
   });
 }
+
+
+/* =========================================================
+   7. CÁPSULA DE RECADOS
+   O convidado escreve nome e mensagem numa caixa <dialog>.
+   Ao enviar:
+     1) guardamos uma cópia NESTE aparelho (localStorage);
+     2) abrimos o WhatsApp dos noivos com o recado pronto.
+   Depois do casamento, o mesmo botão mostra os recados que
+   foram enviados deste aparelho.
+   Atenção: o localStorage fica só no navegador de quem escreveu.
+   Os noivos recebem o recado pelo WhatsApp, não pelo site.
+   ========================================================= */
+
+const formularioCapsula = document.getElementById("capsula-formulario");
+const leituraCapsula = document.getElementById("capsula-leitura");
+const listaCapsula = document.getElementById("capsula-lista");
+const avisoCapsula = document.getElementById("capsula-aviso");
+
+// O "nome da gaveta" onde os recados ficam guardados no localStorage.
+const CHAVE_RECADOS = "capsula-recados";
+
+/* ----- Guardar e ler recados -----
+   Estas duas funções são as ÚNICAS que sabem ONDE os recados ficam.
+   Se um dia houver um servidor (backend), basta trocar o "miolo"
+   delas por um envio pela internet (com fetch), sem mexer no resto. */
+
+// Devolve a lista de recados guardados (ou uma lista vazia).
+function lerRecados() {
+  // try/catch: se algo der errado (navegador bloqueou o localStorage,
+  // dado corrompido...), caímos no "catch" e seguimos com a lista vazia.
+  try {
+    // localStorage só guarda TEXTO. JSON.parse transforma o texto
+    // de volta numa lista. "|| []" = se não havia nada, lista vazia.
+    return JSON.parse(localStorage.getItem(CHAVE_RECADOS)) || [];
+  } catch (erro) {
+    return [];
+  }
+}
+
+// Guarda um recado novo. Devolve true se deu certo, false se não.
+function salvarRecado(recado) {
+  try {
+    const recados = lerRecados();
+    recados.push(recado);  // push = coloca no fim da lista
+    // JSON.stringify transforma a lista em texto, para o localStorage aceitar.
+    localStorage.setItem(CHAVE_RECADOS, JSON.stringify(recados));
+    return true;
+  } catch (erro) {
+    return false;  // por exemplo, em abas anônimas que bloqueiam o armazenamento
+  }
+}
+
+// Preenche a lista do modo "ler".
+// Usamos textContent (e NUNCA innerHTML) com o que o convidado digitou:
+// se alguém escrever um código como <script>, ele aparece como texto
+// comum e não é executado. É uma regra básica de segurança.
+function mostrarRecados() {
+  const recados = lerRecados();
+  listaCapsula.replaceChildren();  // esvazia a lista
+
+  if (recados.length === 0) {
+    const vazio = document.createElement("li");
+    vazio.textContent = "Nenhum recado foi enviado deste aparelho.";
+    listaCapsula.append(vazio);
+    return;
+  }
+
+  recados.forEach(function (recado) {
+    const item = document.createElement("li");
+    const autor = document.createElement("span");
+    autor.className = "capsula-recado-autor";
+    autor.textContent = recado.nome;
+    item.append(autor, recado.mensagem);
+    listaCapsula.append(item);
+  });
+}
+
+/* ----- Abrir e fechar a caixa ----- */
+
+botaoCapsula.addEventListener("click", function () {
+  // Mostra o modo certo: formulário (antes) ou lista (depois).
+  const ler = modoCapsula === "ler";
+  formularioCapsula.hidden = ler;
+  leituraCapsula.hidden = !ler;
+  if (ler) {
+    mostrarRecados();
+  }
+  avisoCapsula.textContent = "";
+
+  // showModal abre a caixa POR CIMA da página e prende o foco dentro dela.
+  capsula.showModal();
+});
+
+document.getElementById("capsula-fechar").addEventListener("click", function () {
+  capsula.close();
+});
+
+/* ----- Enviar o recado ----- */
+
+// "submit" acontece quando o formulário é enviado (botão ou Enter).
+// O navegador já conferiu os campos "required" antes de chegar aqui.
+formularioCapsula.addEventListener("submit", function (evento) {
+  // preventDefault impede o comportamento padrão do formulário
+  // (recarregar a página), porque nós mesmos cuidamos do envio.
+  evento.preventDefault();
+
+  const nome = document.getElementById("capsula-nome").value.trim();
+  const mensagem = document.getElementById("capsula-mensagem").value.trim();
+  if (nome === "" || mensagem === "") {
+    avisoCapsula.textContent = "Preencha seu nome e a mensagem.";
+    return;
+  }
+
+  // 1) Cópia neste aparelho (para o modo "ler", depois do casamento).
+  salvarRecado({ nome: nome, mensagem: mensagem, data: new Date().toISOString() });
+
+  // 2) Abre o WhatsApp dos noivos com o recado pronto.
+  const textoWhatsapp =
+    "💌 Recado para a cápsula do casamento (abrir em " + dataCurta(dataCasamento) + ")\n\n" +
+    "De: " + nome + "\n\n" +
+    mensagem;
+  window.open(
+    "https://wa.me/" + numeroWhatsapp + "?text=" + encodeURIComponent(textoWhatsapp),
+    "_blank",
+    "noopener"
+  );
+
+  formularioCapsula.reset();  // limpa os campos
+  avisoCapsula.textContent = "Recado lacrado! Agora é só tocar em Enviar no WhatsApp.";
+});
