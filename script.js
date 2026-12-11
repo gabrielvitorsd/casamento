@@ -75,7 +75,7 @@ const COUNTDOWN_CONFIG = {
 
   // Dia do pedido de casamento (o 0% da barra de progresso). Mesmo formato.
   // VAZIO = a barra de progresso fica escondida.
-  engagementDate: "",
+  engagementDate: "2026-07-06T00:00:00-03:00",
 
   // Textos do evento que vai para a agenda do convidado (arquivo .ics).
   eventTitle: "Casamento de Ana Laura & Gabriel",

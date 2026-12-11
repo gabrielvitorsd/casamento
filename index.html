@@ -73,20 +73,20 @@
          - href="style.css": o caminho do arquivo. Como ele está na MESMA pasta
            que o index.html, basta escrever o nome.
          <link> não tem tag de fechamento, porque não envolve nenhum conteúdo.
-         - O "?v=2" no fim é a VERSÃO do arquivo. O navegador guarda arquivos
+         - O "?v=" com um número no fim é a VERSÃO do arquivo. O navegador guarda arquivos
            baixados (o "cache") para abrir o site mais rápido, e às vezes usa
            a cópia velha mesmo depois de uma atualização. Para ele, um endereço
            diferente é um arquivo diferente: ao mudar o número, ele é obrigado
            a baixar de novo. REGRA: mudou o style.css ou o script.js? Aumente
            o número nas DUAS linhas (?v=3, ?v=4...). -->
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 
     <!-- <script> liga o arquivo de JavaScript (o "comportamento" da página).
          O atributo "defer" (adiar) manda o navegador baixar o arquivo, mas só
          EXECUTAR depois que todo o HTML estiver pronto. Isso é importante porque
          o script procura elementos da página (como a contagem regressiva):
          se rodasse antes, eles ainda não existiriam. -->
-    <script src="script.js?v=2" defer></script>
+    <script src="script.js?v=3" defer></script>
   </head>
 
   <!-- ===== CORPO: tudo que o convidado VÊ na tela ===== -->
