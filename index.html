@@ -72,15 +72,21 @@
          - rel="stylesheet": diz que o arquivo ligado é uma folha de estilos.
          - href="style.css": o caminho do arquivo. Como ele está na MESMA pasta
            que o index.html, basta escrever o nome.
-         <link> não tem tag de fechamento, porque não envolve nenhum conteúdo. -->
-    <link rel="stylesheet" href="style.css">
+         <link> não tem tag de fechamento, porque não envolve nenhum conteúdo.
+         - O "?v=2" no fim é a VERSÃO do arquivo. O navegador guarda arquivos
+           baixados (o "cache") para abrir o site mais rápido, e às vezes usa
+           a cópia velha mesmo depois de uma atualização. Para ele, um endereço
+           diferente é um arquivo diferente: ao mudar o número, ele é obrigado
+           a baixar de novo. REGRA: mudou o style.css ou o script.js? Aumente
+           o número nas DUAS linhas (?v=3, ?v=4...). -->
+    <link rel="stylesheet" href="style.css?v=2">
 
     <!-- <script> liga o arquivo de JavaScript (o "comportamento" da página).
          O atributo "defer" (adiar) manda o navegador baixar o arquivo, mas só
          EXECUTAR depois que todo o HTML estiver pronto. Isso é importante porque
          o script procura elementos da página (como a contagem regressiva):
          se rodasse antes, eles ainda não existiriam. -->
-    <script src="script.js" defer></script>
+    <script src="script.js?v=2" defer></script>
   </head>
 
   <!-- ===== CORPO: tudo que o convidado VÊ na tela ===== -->
@@ -199,17 +205,19 @@
             <!-- 1. TÍTULO PEQUENO ("eyebrow", sobrancelha em inglês: um texto
                  curto que fica ACIMA de algo, como uma sobrancelha acima do olho).
                  Os raminhos são desenhos SVG com stroke="currentColor": pegam
-                 a cor do texto. aria-hidden="true" porque são só enfeite.
+                 a cor do texto. width e height no próprio SVG garantem um
+                 tamanho pequeno mesmo se o CSS demorar ou falhar (sem eles,
+                 um SVG ocupa a largura toda da tela). aria-hidden="true" porque são só enfeite.
                  O <span id="contagem-titulo"> guarda o texto, que o script troca
                  para "Casados há" depois do casamento. -->
             <p class="contagem-chamada">
-              <svg class="ramo" viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+              <svg class="ramo" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true" focusable="false">
                 <path d="M2 6h20M8 6c1-3 4-4 6-4M8 6c1 3 4 4 6 4M15 6c1-2 3-3 5-3M15 6c1 2 3 3 5 3"
                       fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
               </svg>
               <span id="contagem-titulo">Nossa contagem regressiva</span>
               <!-- O mesmo raminho, espelhado pelo CSS (classe "ramo-espelhado"). -->
-              <svg class="ramo ramo-espelhado" viewBox="0 0 24 12" aria-hidden="true" focusable="false">
+              <svg class="ramo ramo-espelhado" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true" focusable="false">
                 <path d="M2 6h20M8 6c1-3 4-4 6-4M8 6c1 3 4 4 6 4M15 6c1-2 3-3 5-3M15 6c1 2 3 3 5 3"
                       fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
               </svg>
